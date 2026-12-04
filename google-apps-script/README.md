@@ -1,0 +1,187 @@
+# Google Sheets setup — Carnival 12 registrations
+
+Alur pendaftaran:
+
+```
+Form di index.php (foto dikompres di browser)
+   → POST api/register.php          (validasi + token, simpan file ke /uploads)
+      → Apps Script Web App /exec   (Code.gs, token check)
+         → Spreadsheet, sheet per acara (kolom Bukti Transfer berisi URL gambar)
+```
+
+URL Apps Script dan token **hanya** disimpan di server (`config.php`). Browser tidak pernah
+melihatnya, jadi tidak ada CORS dan token tidak bisa dicuri dari source halaman.
+
+---
+
+## 1. Siapkan spreadsheet
+
+1. Buat spreadsheet baru, mis. `Malang Strudel Carnival 12 — Registrations`.
+2. Salin ID dari URL:
+   `https://docs.google.com/spreadsheets/d/`**`1AbC...xyz`**`/edit`
+
+## 2. Pasang Apps Script
+
+1. Di spreadsheet: **Extensions → Apps Script**.
+2. Hapus isi `Code.gs`, tempel seluruh isi `google-apps-script/Code.gs`.
+3. Isi dua konstanta di bagian atas:
+   ```js
+   const SPREADSHEET_ID = '1AbC...xyz';
+   const TOKEN = 'string-acak-panjang-minimal-32-karakter';
+   ```
+   Buat token dengan mis. `openssl rand -hex 24`.
+4. Simpan (Ctrl/Cmd + S).
+
+## 3. Buat sheet & izin
+
+1. Pilih fungsi **`setup`** di toolbar, klik **Run**, setujui permission prompt.
+2. Semua sheet acara langsung dibuat dengan header, format teks, dan lebar kolom:
+   `Art Exhibition`, `Yoga Naykilla`, `Parfumery Workshop`, `Mini Play Fest`,
+   `Runwalk Carnival`, `Little Farmer Week 2`.
+
+## 4. Deploy Web App
+
+1. **Deploy → New deployment → Select type → Web app**.
+2. Isi:
+   - **Description**: `Carnival 12 registrations v1`
+   - **Execute as**: `Me`
+   - **Who has access**: `Anyone`
+3. Klik **Deploy**, lalu salin URL yang berakhiran `/exec`.
+4. Buka URL tersebut di browser — harus muncul:
+   ```json
+   {"ok":true,"service":"Malang Strudel Carnival 12 — registrations", ...}
+   ```
+
+> **Penting:** setiap kali `Code.gs` diubah, buat **New deployment** (atau
+> *Manage deployments → Edit → Version: New version*) agar URL `/exec` memakai kode terbaru.
+> Versi ini menambah kolom **N (Bukti Transfer)**; header akan dibuat otomatis pada
+> pendaftaran berikutnya, atau jalankan `setup()` sekali lagi.
+
+## 5. Hubungkan ke website
+
+Edit `config.php`:
+
+```php
+'sheets_webhook_url' => 'https://script.google.com/macros/s/AKfy.../exec',
+'sheets_token'       => 'string-acak-yang-sama-dengan-TOKEN-di-Code.gs',
+'payment_bank'       => 'BRI',
+'payment_account'    => '005101005663565',
+'payment_holder'     => 'TEDDY KURNIAWAN',
+'public_base_url'    => '', // opsional, mis. https://malangstrudel.com
+```
+
+`public_base_url` dipakai untuk membentuk link bukti transfer yang ditulis ke spreadsheet.
+Kosongkan jika situs diakses langsung tanpa proxy/CDN — alamat dideteksi otomatis.
+
+**Mengubah rekening:** cukup ubah `payment_bank`, `payment_account`, dan `payment_holder`
+di `config.php`. Form, FAQ, dan pesan fallback WhatsApp otomatis ikut berubah.
+
+Setelah dua nilai terisi, halaman otomatis menampilkan form aktif dan
+`api/register.php` akan menyimpan ke spreadsheet. Tidak perlu mengubah HTML/JS.
+
+## 6. Uji coba
+
+Dari editor Apps Script, jalankan fungsi **`testSubmission()`** — satu baris uji masuk ke
+sheet `Runwalk Carnival`.
+
+Atau lewat terminal:
+
+```bash
+curl -s -X POST "https://script.google.com/macros/s/AKfy.../exec" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "token":"TOKEN_KAMU",
+    "event":"runwalk",
+    "registration_id":"MSC12-TEST-001",
+    "name":"Tes Manual",
+    "phone":"081333977622",
+    "email":"",
+    "qty":1,
+    "ticket":"",
+    "notes":"tes",
+    "payment_proof":"",
+    "consent":true,
+    "submitted_at":"2026-12-02 10:00:00"
+  }'
+```
+
+Kalau `api/register.php` sudah terhubung, uji juga form dari website.
+
+---
+
+## Upload bukti transfer
+
+- **Opsional untuk semua acara** — pendaftar boleh mengirim bukti transfer kapan saja.
+- Form memakai input file `payment_proof` (JPG/PNG/WebP). Browser **mengompres** foto ke
+  maksimal 1600px (JPEG kualitas 0.78) sebelum dikirim.
+- `api/register.php` memvalidasi MIME + `getimagesize`, maksimal 6 MB, lalu menyimpan file
+  dengan nama acak di folder `uploads/`.
+- URL publik gambar dikirim ke Apps Script sebagai `payment_proof` dan ditulis di kolom
+  **N (Bukti Transfer)** sebagai hyperlink.
+- Folder `uploads/` harus writable oleh PHP. File `.htaccess` di dalamnya memblokir eksekusi
+  skrip dan directory listing — jangan dihapus.
+- Pastikan `upload_max_filesize` dan `post_max_size` server minimal ±8 MB.
+
+---
+
+## Struktur sheet
+
+| Kolom | Isi |
+|---|---|
+| A | Timestamp (`yyyy-MM-dd HH:mm:ss`, Asia/Jakarta) |
+| B | Registration ID (`MSC12-RUNWA-20261202-A1B2C3`) |
+| C | Kode acara (dipakai sistem) |
+| D | Nama acara |
+| E | Nama pendaftar |
+| F | WhatsApp (teks, leading zero aman) |
+| G | Email |
+| H | Jumlah peserta |
+| I | Paket (khusus Little Farmer) |
+| J | Keterangan (catatan pendaftar + tanggal kedatangan Little Farmer) |
+| K | Persetujuan data |
+| L | Sumber (halaman/form) |
+| M | User agent |
+| N | Bukti transfer (hyperlink ke file di `uploads/`) |
+
+Tanggal kedatangan Little Farmer digabung ke kolom **Keterangan (J)** sebagai baris pertama,
+bukan kolom baru. Header lama `Catatan` otomatis diubah menjadi `Keterangan` saat submit berikutnya.
+
+## Troubleshooting 502
+
+HTTP 502 dari `api/register.php` berarti langkah Apps Script gagal, bukan upload-nya.
+Response JSON sekarang menyertakan `detail` dan `upstream_status`:
+
+- **`UNAUTHORIZED`** — `sheets_token` di `config.php` tidak sama dengan konstanta `TOKEN`
+  di `Code.gs`. Samakan keduanya dengan string acak yang baru, lalu deploy versi baru.
+  Jangan memakai deployment ID dari URL `/exec` sebagai token.
+- **`TOKEN_NOT_SET`** — isi `TOKEN` di `Code.gs`.
+- **`UNKNOWN_EVENT`** — key acara berbeda antara `config.php` dan `SHEETS` di `Code.gs`.
+- **`BUSY`** — lock spreadsheet sedang dipakai; coba lagi.
+- **Response HTML / HTTP 405** — URL bukan deployment `/exec` yang benar, atau akses
+  deployment bukan **Anyone**.
+
+Catatan upload:
+
+- `public_base_url` hanya menentukan link gambar yang ditulis ke spreadsheet. Jika diisi
+  domain produksi saat testing, link-nya menunjuk ke server produksi dan bisa 404 — **tidak
+  menyebabkan 502**.
+- Jika 502 disertai body HTML (bukan JSON `sheet_unavailable`), penyebabnya biasanya proxy/WAF
+  atau batas upload server, bukan `api/register.php`.
+- Jika upload berhasil tapi penyimpanan sheet gagal, file tetap ada di `uploads/` dan baris
+  sheet tidak dibuat. Hapus file yatim secara berkala.
+
+## Keamanan & batasan
+
+- **Token** wajib ada di setiap request. Ganti token = ubah `TOKEN` di `Code.gs`, deploy versi
+  baru, lalu ubah `sheets_token` di `config.php`.
+- **Formula injection** dicegah: nilai yang diawali `=`, `+`, `-`, `@` diberi spasi di depan,
+  dan kolom teks memakai format `@`.
+- **Duplikasi**: satu submission = satu baris. Registration ID acak, jadi aman untuk audit.
+  Jika ingin mencegah pendaftaran ganda, cek kombinasi WhatsApp + kode acara sebelum menulis.
+- **Kuota**: akun Google gratis mendukung ±20.000 request/hari untuk Web App — lebih dari cukup.
+- **Rate limit**: `api/register.php` mengandalkan honeypot + validasi. Untuk trafik besar,
+  tambahkan reCAPTCHA atau rate limit per IP di level server.
+- **Data pribadi**: spreadsheet berisi nama, nomor WhatsApp, dan bukti transfer. Batasi akses
+  spreadsheet hanya ke admin, dan hapus data uji sebelum publikasi.
+- **Bukti transfer**: file disimpan dengan nama acak, tetapi URL-nya tidak terautentikasi —
+  siapa pun yang punya link bisa membuka gambar. Jangan membagikan link/ spreadsheet ke publik.

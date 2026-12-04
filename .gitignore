@@ -1,0 +1,20 @@
+# Live configuration (contains the Apps Script URL + token)
+/config.php
+
+# Runtime uploads (payment proofs) — keep the folder guards, ignore the files
+/uploads/*
+!/uploads/.htaccess
+!/uploads/index.html
+
+# Local / development leftovers
+/_*.php
+/.env
+/.env.*
+*.log
+.DS_Store
+Thumbs.db
+*.swp
+
+# Dependencies (not used yet, but keeps the repo clean)
+/node_modules/
+/vendor/

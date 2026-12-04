@@ -1,0 +1,707 @@
+/* Malang Strudel Carnival 12 — interactions
+   Progressive enhancement only: without JS the CTAs still open WhatsApp. */
+
+(function () {
+  'use strict';
+
+  initNav();
+  initReveal();
+  initRegistration();
+
+  /* ---- Mobile navigation ------------------------------------------------ */
+
+  function initNav() {
+    var toggle = document.querySelector('.menu-toggle');
+    var mobileNav = document.getElementById('mobile-nav');
+    var body = document.body;
+
+    if (!toggle || !mobileNav) return;
+
+    function closeMenu() {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Buka navigasi');
+      mobileNav.hidden = true;
+      body.classList.remove('menu-open');
+    }
+
+    toggle.addEventListener('click', function () {
+      if (toggle.getAttribute('aria-expanded') === 'true') {
+        closeMenu();
+        return;
+      }
+
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-label', 'Tutup navigasi');
+      mobileNav.hidden = false;
+      body.classList.add('menu-open');
+
+      var firstLink = mobileNav.querySelector('a');
+      if (firstLink) firstLink.focus({ preventScroll: true });
+    });
+
+    mobileNav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) closeMenu();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMenu();
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 900) closeMenu();
+    });
+  }
+
+  /* ---- Scroll reveal ---------------------------------------------------- */
+
+  function initReveal() {
+    var revealItems = document.querySelectorAll('.reveal');
+
+    document.querySelectorAll('.events-grid, .gallery-grid, .faq-list').forEach(function (group) {
+      Array.prototype.slice.call(group.children).forEach(function (item, index) {
+        item.style.transitionDelay = Math.min(index, 5) * 65 + 'ms';
+      });
+    });
+
+    if (!('IntersectionObserver' in window)) {
+      revealItems.forEach(function (item) { item.classList.add('is-visible'); });
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealItems.forEach(function (item) { observer.observe(item); });
+  }
+
+  /* ---- Registration dialog ---------------------------------------------- */
+
+  function initRegistration() {
+    var dialog = document.getElementById('register-dialog');
+    var form = document.getElementById('register-form');
+
+    if (!dialog || !form || typeof dialog.showModal !== 'function') return;
+
+    var events = {};
+    var dataEl = document.getElementById('events-data');
+
+    try {
+      JSON.parse(dataEl.textContent).forEach(function (event) {
+        events[event.key] = event;
+      });
+    } catch (error) {
+      return;
+    }
+
+    var endpoint = dialog.dataset.endpoint;
+    var waNumber = dialog.dataset.wa;
+    var bankName = dialog.dataset.bank || '';
+    var bankAccount = dialog.dataset.account || '';
+    var bankHolder = dialog.dataset.holder || '';
+    var ready = dialog.dataset.ready === '1';
+
+    var eventSelect = document.getElementById('reg-event');
+    var ticketField = document.getElementById('reg-ticket-field');
+    var ticketSelect = document.getElementById('reg-ticket');
+    var nameInput = document.getElementById('reg-name');
+    var phoneInput = document.getElementById('reg-phone');
+    var emailInput = document.getElementById('reg-email');
+    var qtyInput = document.getElementById('reg-qty');
+    var notesInput = document.getElementById('reg-notes');
+    var consentInput = form.querySelector('input[name="consent"]');
+    var honeyInput = document.getElementById('reg-website');
+
+    var summary = document.querySelector('.reg-summary');
+    var summaryTitle = document.getElementById('reg-summary-title');
+    var summaryMeta = document.getElementById('reg-summary-meta');
+    var summaryPrice = document.getElementById('reg-summary-price');
+
+    var alertBox = document.getElementById('reg-alert');
+    var submitBtn = document.getElementById('reg-submit');
+    var submitLabel = submitBtn.querySelector('span');
+    var idleLabel = submitLabel.textContent;
+    var altWaLink = document.getElementById('reg-wa-link');
+
+    var successBox = document.getElementById('register-success');
+    var successName = document.getElementById('reg-success-name');
+    var successCode = document.getElementById('reg-success-code');
+    var successWa = document.getElementById('reg-success-wa');
+
+    var lastPayload = null;
+    var sent = false;
+
+    var proofInput = document.getElementById('reg-proof');
+    var proofHint = document.getElementById('reg-proof-hint');
+    var proofPreview = document.getElementById('reg-proof-preview');
+    var proofThumb = document.getElementById('reg-proof-thumb');
+    var proofName = document.getElementById('reg-proof-name');
+    var proofSize = document.getElementById('reg-proof-size');
+
+    var tncBox = document.getElementById('reg-tnc');
+    var tncList = document.getElementById('reg-tnc-list');
+    var arrivalField = document.getElementById('reg-arrival-field');
+    var arrivalSelect = document.getElementById('reg-arrival');
+
+    var compressedProof = null;
+    var proofFileName = 'bukti-transfer.jpg';
+    var proofJob = null;
+    var proofError = false;
+    var proofPreviewUrl = null;
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+    }
+
+    function updateTnc(event) {
+      tncList.innerHTML = '';
+
+      var items = event && Array.isArray(event.tnc) ? event.tnc : [];
+
+      if (!items.length) {
+        tncBox.hidden = true;
+        return;
+      }
+
+      items.forEach(function (item) {
+        var li = document.createElement('li');
+        li.textContent = item;
+        tncList.appendChild(li);
+      });
+
+      tncBox.hidden = false;
+    }
+
+    function updateArrival(event) {
+      arrivalSelect.innerHTML = '';
+
+      var dates = event && event.arrival_dates ? event.arrival_dates : {};
+      var keys = Object.keys(dates);
+
+      if (!keys.length) {
+        arrivalField.hidden = true;
+        arrivalSelect.required = false;
+        return;
+      }
+
+      arrivalSelect.add(new Option('Pilih tanggal kedatangan…', ''));
+
+      keys.forEach(function (value) {
+        arrivalSelect.add(new Option(dates[value], value));
+      });
+
+      arrivalField.hidden = false;
+      arrivalSelect.required = true;
+    }
+
+    function setProofRequirement() {
+      var event = events[eventSelect.value];
+      var pending = event && event.price === 'Menyusul';
+
+      if (!proofInput.files.length) {
+        proofHint.className = 'reg-hint';
+        proofHint.textContent = pending
+          ? 'Opsional — HTM menyusul, bukti transfer bisa diunggah setelah harga dikonfirmasi admin.'
+          : 'Opsional — JPG, PNG, atau WebP. Foto dikompres otomatis sebelum diunggah.';
+      }
+    }
+
+    function resetProofState(clearInput) {
+      if (proofPreviewUrl) {
+        URL.revokeObjectURL(proofPreviewUrl);
+        proofPreviewUrl = null;
+      }
+
+      compressedProof = null;
+      proofFileName = 'bukti-transfer.jpg';
+      proofJob = null;
+      proofError = false;
+
+      proofPreview.hidden = true;
+      proofThumb.removeAttribute('src');
+      proofName.textContent = '';
+      proofSize.textContent = '';
+      proofHint.className = 'reg-hint';
+
+      if (clearInput) {
+        proofInput.value = '';
+        setProofRequirement();
+      }
+    }
+
+    /**
+     * Resize + re-encode the image in the browser before it is uploaded.
+     * Max 1600px on the long edge, JPEG quality 0.78.
+     */
+    function compressImage(file) {
+      return new Promise(function (resolve, reject) {
+        var objectUrl = URL.createObjectURL(file);
+        var image = new Image();
+
+        image.onload = function () {
+          URL.revokeObjectURL(objectUrl);
+
+          try {
+            var maxSide = 1600;
+            var longest = Math.max(image.naturalWidth, image.naturalHeight);
+
+            // Already small enough — skip re-encoding.
+            if (file.size <= 500 * 1024 && longest <= maxSide) {
+              resolve({ blob: file, name: file.name });
+              return;
+            }
+
+            var scale = Math.min(1, maxSide / longest);
+            var width = Math.max(1, Math.round(image.naturalWidth * scale));
+            var height = Math.max(1, Math.round(image.naturalHeight * scale));
+
+            var canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+
+            var context = canvas.getContext('2d');
+            context.fillStyle = '#ffffff';
+            context.fillRect(0, 0, width, height);
+            context.drawImage(image, 0, 0, width, height);
+
+            canvas.toBlob(function (blob) {
+              if (!blob) {
+                reject(new Error('encode_failed'));
+                return;
+              }
+
+              if (blob.size < file.size) {
+                resolve({ blob: blob, name: 'bukti-transfer.jpg' });
+              } else {
+                resolve({ blob: file, name: file.name });
+              }
+            }, 'image/jpeg', 0.78);
+          } catch (error) {
+            reject(error);
+          }
+        };
+
+        image.onerror = function () {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('decode_failed'));
+        };
+
+        image.src = objectUrl;
+      });
+    }
+
+    function priceLabel(event) {
+      if (event.price === 'Menyusul') return 'HTM menyusul';
+      return event.tiers.length ? 'mulai ' + event.price : event.price;
+    }
+
+    function updateSummary() {
+      var event = events[eventSelect.value];
+
+      if (!event) {
+        summary.hidden = true;
+        ticketSelect.innerHTML = '';
+        ticketField.hidden = true;
+        ticketSelect.required = false;
+        updateTnc(null);
+        updateArrival(null);
+        setProofRequirement();
+        altWaLink.href = buildWaLink({});
+        hideAlert();
+        return;
+      }
+
+      summary.hidden = false;
+      summaryTitle.textContent = event.title;
+      summaryMeta.textContent = event.date + ' · ' + event.place;
+      summaryPrice.textContent = priceLabel(event);
+
+      ticketSelect.innerHTML = '';
+
+      if (event.tiers.length) {
+        event.tiers.forEach(function (tier) {
+          ticketSelect.add(new Option(tier.price + ' — ' + tier.note, tier.price));
+        });
+        ticketField.hidden = false;
+        ticketSelect.required = true;
+      } else {
+        ticketField.hidden = true;
+        ticketSelect.required = false;
+      }
+
+      altWaLink.href = buildWaLink({ event: event.key });
+      updateTnc(event);
+      updateArrival(event);
+      setProofRequirement();
+      hideAlert();
+    }
+
+    function collect() {
+      return {
+        event: eventSelect.value,
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        email: emailInput.value.trim(),
+        qty: parseInt(qtyInput.value, 10) || 1,
+        ticket: ticketField.hidden ? '' : ticketSelect.value,
+        arrival_date: arrivalField.hidden ? '' : arrivalSelect.value,
+        notes: notesInput.value.trim(),
+        consent: consentInput.checked ? 1 : 0,
+        website: honeyInput.value,
+        source: window.location.href.slice(0, 255)
+      };
+    }
+
+    function buildWaLink(payload) {
+      var event = events[payload.event];
+      var lines = ['Halo Admin Malang Strudel Carnival 12 👋', ''];
+
+      if (event) {
+        lines.push('Saya ingin mendaftar acara:');
+        lines.push('• ' + event.title);
+        lines.push('• Tanggal: ' + event.date);
+
+        if (event.price !== 'Menyusul') {
+          var price = payload.ticket ? payload.ticket : priceLabel(event);
+          lines.push('• HTM: ' + price);
+        }
+
+        if (bankAccount) {
+          var bankLine = [bankName, bankAccount].filter(Boolean).join(' ');
+
+          if (bankHolder) {
+            bankLine += ' a/n ' + bankHolder;
+          }
+
+          lines.push('• Transfer: ' + bankLine);
+        }
+      }
+
+      lines.push('');
+
+      if (payload.name) lines.push('Nama: ' + payload.name);
+      if (payload.phone) lines.push('WhatsApp: ' + payload.phone);
+      if (payload.email) lines.push('Email: ' + payload.email);
+      if (payload.qty) lines.push('Jumlah peserta: ' + payload.qty);
+      if (payload.ticket) lines.push('Paket: ' + payload.ticket);
+
+      if (payload.arrival_date && event && event.arrival_dates && event.arrival_dates[payload.arrival_date]) {
+        lines.push('Tanggal kedatangan: ' + event.arrival_dates[payload.arrival_date]);
+      }
+
+      if (payload.notes) lines.push('Keterangan: ' + payload.notes);
+
+      return 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    function hideAlert() {
+      alertBox.hidden = true;
+      alertBox.textContent = '';
+    }
+
+    function showAlert(message, waUrl) {
+      alertBox.textContent = '';
+
+      var text = document.createElement('span');
+      text.textContent = message;
+      alertBox.appendChild(text);
+
+      if (waUrl) {
+        alertBox.appendChild(document.createElement('br'));
+
+        var link = document.createElement('a');
+        link.href = waUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = 'Lanjutkan pendaftaran via WhatsApp →';
+        alertBox.appendChild(link);
+      }
+
+      alertBox.hidden = false;
+
+      if (typeof alertBox.scrollIntoView === 'function') {
+        alertBox.scrollIntoView({ block: 'center' });
+      }
+    }
+
+    function setBusy(busy) {
+      submitBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+      submitLabel.textContent = busy ? 'Mengirim…' : idleLabel;
+    }
+
+    function resetView() {
+      form.hidden = false;
+      successBox.hidden = true;
+      setBusy(false);
+      hideAlert();
+    }
+
+    function openDialog(key, trigger) {
+      if (sent) {
+        form.reset();
+        resetProofState(true);
+        sent = false;
+      }
+
+      resetView();
+
+      if (key && events[key]) {
+        eventSelect.value = key;
+      } else if (!key) {
+        eventSelect.value = '';
+      }
+
+      updateSummary();
+      document.body.classList.add('modal-open');
+      dialog.showModal();
+    }
+
+    function closeDialog() {
+      if (dialog.open) dialog.close();
+    }
+
+    document.addEventListener('click', function (event) {
+      var trigger = event.target.closest('[data-register]');
+      if (!trigger) return;
+
+      // Let modified clicks (new tab/window) use the WhatsApp fallback href.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+
+      event.preventDefault();
+      openDialog(trigger.getAttribute('data-register'), trigger);
+    });
+
+    dialog.querySelectorAll('[data-reg-close]').forEach(function (button) {
+      button.addEventListener('click', closeDialog);
+    });
+
+    dialog.addEventListener('click', function (event) {
+      if (event.target !== dialog) return;
+
+      var rect = dialog.getBoundingClientRect();
+      var inside = event.clientX >= rect.left && event.clientX <= rect.right
+        && event.clientY >= rect.top && event.clientY <= rect.bottom;
+
+      if (!inside) closeDialog();
+    });
+
+    dialog.addEventListener('close', function () {
+      document.body.classList.remove('modal-open');
+    });
+
+    eventSelect.addEventListener('change', updateSummary);
+
+    proofInput.addEventListener('change', function () {
+      var file = proofInput.files[0];
+
+      resetProofState(false);
+
+      if (!file) {
+        setProofRequirement();
+        return;
+      }
+
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        proofInput.value = '';
+        proofHint.textContent = 'Format tidak didukung. Gunakan JPG, PNG, atau WebP.';
+        proofHint.className = 'reg-hint is-error';
+        return;
+      }
+
+      if (file.size > 15 * 1024 * 1024) {
+        proofInput.value = '';
+        proofHint.textContent = 'Ukuran foto maksimal 15 MB sebelum dikompres.';
+        proofHint.className = 'reg-hint is-error';
+        return;
+      }
+
+      proofPreviewUrl = URL.createObjectURL(file);
+      proofThumb.src = proofPreviewUrl;
+      proofPreview.hidden = false;
+      proofName.textContent = file.name;
+      proofSize.textContent = formatBytes(file.size);
+      proofHint.textContent = 'Mengompres foto…';
+      proofHint.className = 'reg-hint';
+
+      proofJob = compressImage(file)
+        .then(function (result) {
+          var usedOriginal = result.blob === file;
+
+          compressedProof = result.blob;
+          proofFileName = result.name;
+          proofName.textContent = result.name;
+          proofSize.textContent = usedOriginal
+            ? formatBytes(result.blob.size) + ' · sudah optimal'
+            : formatBytes(file.size) + ' → ' + formatBytes(result.blob.size);
+          proofHint.textContent = 'Siap diunggah · ' + formatBytes(result.blob.size)
+            + (usedOriginal ? '' : ' setelah dikompres');
+          proofHint.className = 'reg-hint is-ok';
+          return result;
+        })
+        .catch(function () {
+          compressedProof = null;
+          proofError = true;
+          proofHint.textContent = 'Foto tidak dapat diproses. Coba file JPG, PNG, atau WebP lain.';
+          proofHint.className = 'reg-hint is-error';
+          return null;
+        });
+    });
+
+    dialog.querySelectorAll('[data-copy]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        copyText(button.getAttribute('data-copy') || '', button);
+      });
+    });
+
+    function copyText(value, button) {
+      function done() {
+        var original = button.textContent;
+        button.textContent = 'Tersalin';
+        window.setTimeout(function () { button.textContent = original; }, 1600);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(done).catch(function () {
+          legacyCopy(value, done);
+        });
+      } else {
+        legacyCopy(value, done);
+      }
+    }
+
+    function legacyCopy(value, done) {
+      var field = document.createElement('textarea');
+      field.value = value;
+      field.setAttribute('readonly', '');
+      field.style.position = 'absolute';
+      field.style.left = '-9999px';
+      document.body.appendChild(field);
+      field.select();
+
+      try {
+        if (document.execCommand('copy')) done();
+      } catch (error) {
+        // ignore: clipboard is a convenience, not a requirement
+      }
+
+      document.body.removeChild(field);
+    }
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (submitBtn.getAttribute('aria-busy') === 'true') return;
+
+      if (!form.reportValidity()) return;
+
+      var payload = collect();
+      lastPayload = payload;
+
+      if (payload.website !== '') {
+        showAlert('Pendaftaran tidak dapat diproses. Silakan hubungi admin via WhatsApp.', buildWaLink(payload));
+        return;
+      }
+
+      if (!ready) {
+        showAlert(
+          'Form Google Sheets belum terhubung. Lanjutkan lewat WhatsApp dan lampirkan bukti transfermu.',
+          buildWaLink(payload)
+        );
+        return;
+      }
+
+      if (proofError) {
+        showAlert(
+          'Bukti transfer tidak dapat diproses. Coba unggah file JPG, PNG, atau WebP lain.',
+          buildWaLink(payload)
+        );
+        return;
+      }
+
+      setBusy(true);
+      hideAlert();
+
+      Promise.resolve(proofJob)
+        .then(function () {
+          if (proofError) {
+            throw {
+              message: 'Bukti transfer tidak dapat diproses. Coba unggah file JPG, PNG, atau WebP lain.',
+              waUrl: buildWaLink(payload)
+            };
+          }
+
+          var body = new FormData();
+
+          Object.keys(payload).forEach(function (key) {
+            if (payload[key] !== null && payload[key] !== undefined) {
+              body.append(key, payload[key]);
+            }
+          });
+
+          if (compressedProof) {
+            body.append('payment_proof', compressedProof, proofFileName);
+          } else if (proofInput.files[0]) {
+            body.append('payment_proof', proofInput.files[0]);
+          }
+
+          return fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+            body: body
+          });
+        })
+        .then(function (response) {
+          return response.json()
+            .catch(function () { return {}; })
+            .then(function (data) { return { ok: response.ok, data: data }; });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data.ok) {
+            throw {
+              message: result.data.message || 'Pendaftaran gagal dikirim. Silakan coba lagi.',
+              waUrl: result.data.wa_url || buildWaLink(payload)
+            };
+          }
+
+          showSuccess(result.data, payload);
+        })
+        .catch(function (error) {
+          var message = error && error.message
+            ? error.message
+            : 'Koneksi bermasalah. Silakan coba lagi atau lanjutkan lewat WhatsApp.';
+
+          showAlert(message, (error && error.waUrl) || buildWaLink(payload));
+          setBusy(false);
+        });
+    });
+
+    function showSuccess(data, payload) {
+      sent = true;
+      setBusy(false);
+
+      form.hidden = true;
+      successBox.hidden = false;
+      successName.textContent = payload.name;
+
+      if (data.registration_id) {
+        successCode.textContent = data.registration_id;
+        successCode.parentElement.hidden = false;
+      } else {
+        successCode.parentElement.hidden = true;
+      }
+
+      successWa.href = data.wa_url || buildWaLink(payload);
+
+      var shell = dialog.querySelector('.reg-shell');
+      if (shell) shell.scrollTop = 0;
+      successBox.focus({ preventScroll: true });
+    }
+  }
+})();

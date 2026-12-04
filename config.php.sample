@@ -1,0 +1,171 @@
+<?php
+declare(strict_types=1);
+
+/* ==========================================================================
+   Malang Strudel Carnival 12 — shared configuration
+   --------------------------------------------------------------------------
+   Loaded by index.php and api/register.php. Edit this file only.
+   ========================================================================== */
+
+$CONFIG = [
+    /* 'form'     → in-page registration form, saved to Google Sheets
+       'whatsapp' → every CTA opens wa.me with a pre-filled message
+       'external' → every CTA points to external_url */
+    'registration_mode' => 'form',
+
+    'whatsapp'          => '6281333977622',   // 0813 3397 7622
+    'form_endpoint'     => 'api/register.php',
+    'external_url'      => '',
+
+    /* Google Apps Script Web App URL (ends with /exec) and the shared token
+       that must match TOKEN inside google-apps-script/Code.gs.
+       Leave both empty to keep the form in "WhatsApp fallback" mode. */
+    'sheets_webhook_url' => getenv('MS_SHEETS_WEBHOOK') ?: '',
+    'sheets_token'       => getenv('MS_SHEETS_TOKEN') ?: '',
+
+    'timezone'          => 'Asia/Jakarta',
+    'payment_bank'      => 'BRI',
+    'payment_account'   => '005101005663565',
+    'payment_holder'    => 'TEDDY KURNIAWAN',
+    'public_base_url'   => getenv('MS_PUBLIC_BASE_URL') ?: '',
+    'instagram'         => 'malangstrudelcarnival',
+    'year'              => '2026',
+];
+
+$MAPS = [
+    'https://www.google.com/maps/search/?api=1&query=Malang+Strudel+Semeru+Malang',
+    'https://www.google.com/maps/search/?api=1&query=The+Green+Dome+Malang',
+    'https://www.google.com/maps/search/?api=1&query=Malang+Strudel+Playland+KM+84B',
+    'https://www.google.com/maps/search/?api=1&query=Malang+Strudel+Farm+Mojorejo',
+];
+
+/* --------------------------------------------------------------------------
+   Event catalogue.
+   Each event key is also used by Google Apps Script to pick the sheet:
+   config.php key  →  sheet name inside google-apps-script/Code.gs
+   -------------------------------------------------------------------------- */
+
+$EVENTS = [
+    [
+        'key'      => 'art-exhibition',
+        'no'       => '01',
+        'kicker'   => 'Pameran Seni',
+        'title'    => 'Art Exhibition',
+        'date'     => '1–30 Desember 2026',
+        'place'    => 'Semeru & The Green Dome',
+        'map'      => $MAPS[0],
+        'price'    => 'Menyusul',
+        'desc'     => 'Pameran berbagai karya seni dari seniman lokal Malang Raya, terbuka sepanjang Desember di dua lokasi.',
+        'image'    => 'assets/images/ms_campaign_art_exhibition.jpg',
+        'alt'      => 'Poster Art Exhibition Carnival 12 di The Green Dome dan Semeru, 1–30 Desember 2026',
+        'badge'    => '',
+        'benefits' => [],
+        'tiers'    => [],
+        'action'   => 'register',
+        'cta'      => 'Daftar Minat',
+    ],
+    [
+        'key'      => 'yoga-naykilla',
+        'no'       => '02',
+        'kicker'   => 'Wellness Session',
+        'title'    => 'Yoga Naykilla',
+        'date'     => 'Sabtu, 5 Desember 2026',
+        'place'    => 'The Green Dome Lt. 2',
+        'map'      => $MAPS[1],
+        'price'    => 'Rp100.000',
+        'desc'     => 'Sesi yoga indoor bersama Coach Indah, pukul 09.00 sampai selesai. Bawa matrasmu sendiri dan kenakan pakaian pinky-color.',
+        'image'    => 'assets/images/ms_campaign_yoga_naykilla.jpg',
+        'alt'      => 'Poster Yoga Session bersama Coach Indah di The Green Dome Lt. 2, 5 Desember 2026',
+        'badge'    => '',
+        'benefits' => [],
+        'tiers'    => [],
+        'action'   => 'register',
+        'cta'      => 'Daftar Sekarang',
+    ],
+    [
+        'key'      => 'parfumery-workshop',
+        'no'       => '03',
+        'kicker'   => 'Workshop Anak',
+        'title'    => 'Parfumery Workshop',
+        'date'     => '12 Desember 2026',
+        'place'    => 'The Green Dome',
+        'map'      => $MAPS[1],
+        'price'    => 'Rp50.000',
+        'desc'     => 'Workshop seru untuk anak-anak mengenal berbagai aroma, berkreasi, dan meracik parfum mereka sendiri.',
+        'image'    => null,
+        'alt'      => '',
+        'badge'    => '',
+        'benefits' => [],
+        'tiers'    => [],
+        'action'   => 'register',
+        'cta'      => 'Daftar Sekarang',
+    ],
+    [
+        'key'      => 'mini-play-fest',
+        'no'       => '04',
+        'kicker'   => 'Play & Fun',
+        'title'    => 'Mini Play Fest',
+        'date'     => '13 Desember 2026',
+        'place'    => 'Playland KM 84B',
+        'map'      => $MAPS[2],
+        'price'    => 'Menyusul',
+        'desc'     => 'Berbagai aktivitas bermain dan keseruan untuk anak-anak di Malang Strudel Playland KM 84B.',
+        'image'    => null,
+        'alt'      => '',
+        'badge'    => '',
+        'benefits' => [],
+        'tiers'    => [],
+        'action'   => 'register',
+        'cta'      => 'Daftar Sekarang',
+    ],
+    [
+        'key'      => 'runwalk',
+        'no'       => '05',
+        'kicker'   => 'Fun Run · 3K',
+        'title'    => 'Runwalk Carnival',
+        'date'     => 'Minggu, 13 Desember 2026',
+        'place'    => 'Malang Strudel & Farm',
+        'map'      => $MAPS[3],
+        'price'    => 'Rp35.000',
+        'desc'     => 'Keseruan berlari dan berjalan santai 3K bersama keluarga, teman, dan komunitas. Running with fun!',
+        'image'    => 'assets/images/ms_campaign_runwalk_carnival.jpg',
+        'alt'      => 'Poster Runwalk Carnival 12 — 3K running with fun, 13 Desember 2026 di Malang Strudel & Farm',
+        'badge'    => 'Kuota Terbatas',
+        'benefits' => ['Free T-shirt', 'Voucher jutaan rupiah'],
+        'tiers'    => [],
+        'action'   => 'register',
+        'cta'      => 'Daftar Sekarang',
+    ],
+    [
+        'key'      => 'little-farmer',
+        'no'       => '06',
+        'kicker'   => 'Family Activity',
+        'title'    => 'Little Farmer Week 2',
+        'date'     => '18–20 Desember 2026',
+        'place'    => 'Malang Strudel & Farm',
+        'map'      => $MAPS[3],
+        'price'    => 'Rp35.000',
+        'desc'     => 'Tangkap belut, race memindahkan buah melon, activity journey melon, coloring, sensorik play, playground corner, doorprize, entertainment, dan pop-up booth.',
+        'image'    => 'assets/images/ms_campaign_little_farmer_2.jpg',
+        'alt'      => 'Poster Little Farmer Week 2 — 18–20 Desember 2026 di Malang Strudel & Farm',
+        'badge'    => '3 Hari',
+        'benefits' => [],
+        'tiers'    => [
+            ['Rp35.000', 'Free voucher ratusan ribu'],
+            ['Rp85.000', 'Free voucher + kaos Little Farmer'],
+        ],
+        'tnc'      => [
+            '1 anak free 1 pendamping',
+            'Tidak ada batasan usia anak untuk mengikuti acara ini',
+            '1 tiket berlaku untuk 1x kedatangan',
+            'Bebas memilih tanggal kedatangan (pilih saat mengisi formulir)',
+        ],
+        'arrival_dates' => [
+            '2026-12-18' => '18 Desember 2026',
+            '2026-12-19' => '19 Desember 2026',
+            '2026-12-20' => '20 Desember 2026',
+        ],
+        'action'   => 'register',
+        'cta'      => 'Daftar Sekarang',
+    ],
+];
