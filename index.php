@@ -183,9 +183,8 @@ function icon(string $name): string
     return $open . ($paths[$name] ?? '') . '</svg>';
 }
 
-$pageTitle = 'Malang Strudel Carnival 12 — 12 Years of Sharing Happiness';
-$pageDesc  = 'Perayaan 12 tahun Malang Strudel, 18–20 Desember 2026. Art Exhibition, Yoga Naykilla, '
-    . 'Parfumery Workshop, Mini Play Fest, Runwalk Carnival, dan Little Farmer Week 2. Daftar online lewat formulir.';
+$pageTitle = 'Malang Strudel Carnival 12 | 12 Years of Sharing Happiness';
+$pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, Parfumery Workshop, Mini Play Fest, Runwalk Carnival, dan Little Farmer Week 2. Daftar Sekarang!';
 ?>
 <!DOCTYPE html>
 <html lang="id" class="no-js">
