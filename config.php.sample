@@ -14,6 +14,7 @@ $CONFIG = [
     'registration_mode' => 'form',
 
     'whatsapp'          => '6281333977622',   // 0813 3397 7622
+    'max_peserta'       => 10,                 // default; event config can override; 1 = input disembunyikan
     'form_endpoint'     => 'api/register.php',
     'external_url'      => '',
 

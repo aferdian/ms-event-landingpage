@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/config.php';
 
+$defaultMax = max(1, (int) ($CONFIG['max_peserta'] ?? 10));
+
 $MEDIA_PARTNERS = [
     'Amazing Malang',
     'MAS FM',
@@ -579,6 +581,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel, 18–20 Desember 2026. Art Exhib
         data-endpoint="<?= e($CONFIG['form_endpoint']) ?>"
         data-ready="<?= forms_ready() ? '1' : '0' ?>"
         data-wa="<?= e(wa_digits()) ?>"
+        data-default-max="<?= e((string) $defaultMax) ?>"
         data-bank="<?= e($CONFIG['payment_bank']) ?>"
         data-account="<?= e($CONFIG['payment_account']) ?>"
         data-holder="<?= e($CONFIG['payment_holder']) ?>">
@@ -633,15 +636,16 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel, 18–20 Desember 2026. Art Exhib
                  placeholder="Nama sesuai identitas" required>
         </div>
 
-        <div class="reg-field">
+        <div class="reg-field reg-field--full" id="reg-phone-field">
           <label for="reg-phone">Nomor WhatsApp <span class="req" aria-hidden="true">*</span></label>
           <input id="reg-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
                  minlength="9" maxlength="20" placeholder="08xx xxxx xxxx" required>
         </div>
 
-        <div class="reg-field">
+        <div class="reg-field" id="reg-qty-field" hidden>
           <label for="reg-qty">Jumlah peserta <span class="req" aria-hidden="true">*</span></label>
-          <input id="reg-qty" name="qty" type="number" inputmode="numeric" min="1" max="10" value="1" required>
+          <input id="reg-qty" name="qty" type="number" inputmode="numeric"
+                 min="1" max="<?= $defaultMax ?>" value="1">
         </div>
 
         <div class="reg-field reg-field--full">
@@ -751,6 +755,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel, 18–20 Desember 2026. Art Exhib
         ),
         'tnc' => array_values($event['tnc'] ?? []),
         'arrival_dates' => (object) ($event['arrival_dates'] ?? []),
+        'max_peserta' => max(1, (int) ($event['max_peserta'] ?? $defaultMax)),
     ],
     $EVENTS
 ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>

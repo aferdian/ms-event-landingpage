@@ -67,6 +67,7 @@ Edit `config.php`:
 'payment_bank'       => 'BRI',
 'payment_account'    => '005101005663565',
 'payment_holder'     => 'TEDDY KURNIAWAN',
+'max_peserta'        => 10, // default; event dapat override; 1 = input disembunyikan
 'public_base_url'    => '', // opsional, mis. https://malangstrudel.com
 ```
 
@@ -75,6 +76,9 @@ Kosongkan jika situs diakses langsung tanpa proxy/CDN — alamat dideteksi otoma
 
 **Mengubah rekening:** cukup ubah `payment_bank`, `payment_account`, dan `payment_holder`
 di `config.php`. Form, FAQ, dan pesan fallback WhatsApp otomatis ikut berubah.
+
+**Jumlah peserta:** default 10. Tambahkan `'max_peserta' => n` pada event di `config.php`
+untuk override. Nilai `1` menyembunyikan input Jumlah Peserta dan otomatis mengirim qty `1`.
 
 Setelah dua nilai terisi, halaman otomatis menampilkan form aktif dan
 `api/register.php` akan menyimpan ke spreadsheet. Tidak perlu mengubah HTML/JS.

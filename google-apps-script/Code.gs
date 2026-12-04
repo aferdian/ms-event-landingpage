@@ -97,7 +97,9 @@ function doPost(e) {
     }
 
     var qty = Number(data.qty) || 1;
-    if (qty < 1 || qty > 10) {
+    var maxQty = Math.max(1, Number(data.max_qty) || 10);
+
+    if (qty < 1 || qty > maxQty) {
       throw new Error('INVALID_QTY');
     }
 

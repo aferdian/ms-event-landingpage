@@ -319,9 +319,17 @@ if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($e
     respond(422, ['ok' => false, 'error' => 'invalid_email', 'message' => 'Format email tidak valid.']);
 }
 
+$maxQty = max(1, (int) ($event['max_peserta'] ?? $CONFIG['max_peserta'] ?? 10));
 $qty = (int) ($data['qty'] ?? 1);
-if ($qty < 1 || $qty > 10) {
-    respond(422, ['ok' => false, 'error' => 'invalid_qty', 'message' => 'Jumlah peserta harus antara 1 dan 10.']);
+
+if ($qty < 1 || $qty > $maxQty) {
+    respond(422, [
+        'ok'      => false,
+        'error'   => 'invalid_qty',
+        'message' => $maxQty === 1
+            ? 'Jumlah peserta tidak valid.'
+            : 'Jumlah peserta harus antara 1 dan ' . $maxQty . '.',
+    ]);
 }
 
 $ticket = '';
@@ -456,6 +464,7 @@ $payload = [
     'ticket'          => $ticket,
     'notes'           => $notes,
     'payment_proof'   => $proofUrl,
+    'max_qty'         => $maxQty,
     'consent'         => true,
     'submitted_at'    => $now->format('Y-m-d H:i:s'),
     'source'          => mb_substr(trim(strip_tags((string) ($data['source'] ?? ''))), 0, 255),

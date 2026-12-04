@@ -182,6 +182,8 @@ CTA kartu / hero / header
   (hanya Little Farmer), keterangan, bukti transfer (opsional), persetujuan data, honeypot anti-bot.
 - T&C per event opsional (`tnc` di `config.php`) tampil di modal. Little Farmer punya
   `arrival_dates` (18/19/20 Desember) yang wajib dipilih dan digabung ke Keterangan.
+- Jumlah peserta default 10. Tambahkan `'max_peserta' => n` pada event untuk override.
+  Jika nilainya 1, field disembunyikan dan qty otomatis 1.
 - Petunjuk pembayaran, nomor rekening, dan nama pemilik diambil dari `payment_bank`,
   `payment_account`, dan `payment_holder` di `config.php` — tidak perlu mengubah HTML.
 - `api/register.php` memvalidasi seluruh input, membuat Registration ID
@@ -200,6 +202,7 @@ Seluruh konfigurasi ada di `config.php`:
 $CONFIG = [
     'registration_mode' => 'form',          // 'form' | 'whatsapp' | 'external'
     'whatsapp'          => '6281333977622',
+    'max_peserta'       => 10,              // default; event dapat override; 1 = input disembunyikan
     'form_endpoint'     => 'api/register.php',
     'external_url'      => '',
     'sheets_webhook_url' => 'https://script.google.com/macros/s/.../exec',

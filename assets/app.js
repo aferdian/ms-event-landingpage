@@ -101,6 +101,7 @@
 
     var endpoint = dialog.dataset.endpoint;
     var waNumber = dialog.dataset.wa;
+    var defaultMax = parseInt(dialog.dataset.defaultMax, 10) || 10;
     var bankName = dialog.dataset.bank || '';
     var bankAccount = dialog.dataset.account || '';
     var bankHolder = dialog.dataset.holder || '';
@@ -113,6 +114,8 @@
     var phoneInput = document.getElementById('reg-phone');
     var emailInput = document.getElementById('reg-email');
     var qtyInput = document.getElementById('reg-qty');
+    var qtyField = document.getElementById('reg-qty-field');
+    var phoneField = document.getElementById('reg-phone-field');
     var notesInput = document.getElementById('reg-notes');
     var consentInput = form.querySelector('input[name="consent"]');
     var honeyInput = document.getElementById('reg-website');
@@ -158,6 +161,28 @@
       if (!bytes) return '0 KB';
       if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
       return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+    }
+
+    function updateQty(event) {
+      var max = event
+        ? Math.max(1, parseInt(event.max_peserta, 10) || defaultMax)
+        : defaultMax;
+
+      if (max <= 1) {
+        qtyField.hidden = true;
+        qtyInput.required = false;
+        qtyInput.value = '1';
+        phoneField.classList.add('reg-field--full');
+        return;
+      }
+
+      qtyField.hidden = false;
+      qtyInput.max = max;
+      qtyInput.required = true;
+      phoneField.classList.remove('reg-field--full');
+
+      var current = parseInt(qtyInput.value, 10) || 1;
+      qtyInput.value = String(Math.min(Math.max(current, 1), max));
     }
 
     function updateTnc(event) {
@@ -310,6 +335,7 @@
         ticketSelect.innerHTML = '';
         ticketField.hidden = true;
         ticketSelect.required = false;
+        updateQty(null);
         updateTnc(null);
         updateArrival(null);
         setProofRequirement();
@@ -337,6 +363,7 @@
       }
 
       altWaLink.href = buildWaLink({ event: event.key });
+      updateQty(event);
       updateTnc(event);
       updateArrival(event);
       setProofRequirement();
