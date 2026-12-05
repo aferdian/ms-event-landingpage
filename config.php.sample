@@ -44,11 +44,19 @@ $MAPS = [
    Event catalogue.
    Each event key is also used by Google Apps Script to pick the sheet:
    config.php key  →  sheet name inside google-apps-script/Code.gs
+
+   status: 'open'   = pendaftaran dibuka
+           'soon'   = belum dibuka
+           'closed' = pendaftaran ditutup
+
+   max_registrations: kapasitas peserta (opsional)
+   initial_registered: nilai awal counter JSON (opsional)
    -------------------------------------------------------------------------- */
 
 $EVENTS = [
     [
         'key'      => 'art-exhibition',
+        'status'   => 'open',
         'no'       => '01',
         'kicker'   => 'Pameran Seni',
         'title'    => 'Art Exhibition',
@@ -67,6 +75,7 @@ $EVENTS = [
     ],
     [
         'key'      => 'yoga-naykilla',
+        'status'   => 'open',
         'no'       => '02',
         'kicker'   => 'Wellness Session',
         'title'    => 'Yoga Naykilla',
@@ -85,6 +94,7 @@ $EVENTS = [
     ],
     [
         'key'      => 'parfumery-workshop',
+        'status'   => 'open',
         'no'       => '03',
         'kicker'   => 'Workshop Anak',
         'title'    => 'Parfumery Workshop',
@@ -103,6 +113,7 @@ $EVENTS = [
     ],
     [
         'key'      => 'mini-play-fest',
+        'status'   => 'open',
         'no'       => '04',
         'kicker'   => 'Play & Fun',
         'title'    => 'Mini Play Fest',
@@ -121,6 +132,9 @@ $EVENTS = [
     ],
     [
         'key'      => 'runwalk',
+        'status'   => 'open',
+        'max_registrations' => 200,
+        'initial_registered' => 104,
         'no'       => '05',
         'kicker'   => 'Fun Run · 3K',
         'title'    => 'Runwalk Carnival',
@@ -139,6 +153,7 @@ $EVENTS = [
     ],
     [
         'key'      => 'little-farmer',
+        'status'   => 'open',
         'no'       => '06',
         'kicker'   => 'Family Activity',
         'title'    => 'Little Farmer Week 2',

@@ -150,6 +150,32 @@ Kalau `api/register.php` sudah terhubung, uji juga form dari website.
 Tanggal kedatangan Little Farmer digabung ke kolom **Keterangan (J)** sebagai baris pertama,
 bukan kolom baru. Header lama `Catatan` otomatis diubah menjadi `Keterangan` saat submit berikutnya.
 
+## Counter pendaftaran
+
+Counter disimpan sederhana di `data/registrations.json`:
+
+```json
+{
+    "runwalk": 104
+}
+```
+
+- Hanya event dengan `max_registrations` yang dibatasi dan menampilkan kuota.
+  Saat ini **Runwalk: 200 kuota, 104 terdaftar**.
+- Config Runwalk:
+  ```php
+  'max_registrations'  => 200,
+  'initial_registered' => 104,
+  ```
+- Nilai bertambah sesuai `qty` (jumlah peserta), bukan jumlah baris.
+- Slot direservasi sebelum Apps Script dipanggil; jika upload/Sheet gagal, slot dikembalikan.
+- `initial_registered` hanya dipakai jika key belum ada di JSON. Jika JSON dihapus, counter
+  kembali ke nilai seed.
+- Counter ini bukan hasil hitung ulang dari spreadsheet. Jika baris dihapus manual, sesuaikan
+  `data/registrations.json` juga.
+- Folder `data/` harus writable oleh PHP. `.htaccess` di dalamnya memblokir akses langsung.
+- File JSON di-ignore Git; seed tetap aman di `config.php`.
+
 ## Troubleshooting 502
 
 HTTP 502 dari `api/register.php` berarti langkah Apps Script gagal, bukan upload-nya.

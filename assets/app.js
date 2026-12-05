@@ -126,10 +126,13 @@
     var summaryPrice = document.getElementById('reg-summary-price');
 
     var alertBox = document.getElementById('reg-alert');
+    var statusNotice = document.getElementById('reg-status');
+    var quotaNotice = document.getElementById('reg-quota');
     var submitBtn = document.getElementById('reg-submit');
     var submitLabel = submitBtn.querySelector('span');
     var idleLabel = submitLabel.textContent;
     var altWaLink = document.getElementById('reg-wa-link');
+    var formControls = form.querySelectorAll('input, select, textarea, button');
 
     var successBox = document.getElementById('register-success');
     var successName = document.getElementById('reg-success-name');
@@ -163,10 +166,91 @@
       return (bytes / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
     }
 
+    function updateQuota(event) {
+      var capacity = event && event.max_registrations !== null && event.max_registrations !== undefined
+        ? Number(event.max_registrations)
+        : null;
+
+      if (capacity === null || isNaN(capacity)) {
+        quotaNotice.hidden = true;
+        quotaNotice.textContent = '';
+        return;
+      }
+
+      var registered = Number(event.registered) || 0;
+      var remaining = Number(event.remaining);
+
+      if (isNaN(remaining)) {
+        remaining = Math.max(0, capacity - registered);
+      }
+
+      quotaNotice.hidden = false;
+      quotaNotice.classList.toggle('is-full', remaining <= 0);
+      quotaNotice.textContent = remaining <= 0
+        ? 'Kuota pendaftaran penuh (' + registered + ' / ' + capacity + ' peserta).'
+        : 'Terdaftar ' + registered + ' / ' + capacity + ' peserta · sisa ' + remaining + '.';
+    }
+
+    function updateStatus(event) {
+      var status = event ? (event.status || 'open') : 'open';
+      var isFull = !!event && (
+        event.full === true ||
+        (event.max_registrations !== null && event.max_registrations !== undefined && Number(event.remaining) <= 0)
+      );
+      var isOpen = status === 'open' && !isFull;
+      var stateClass = status === 'open' && isFull ? 'full' : status;
+
+      statusNotice.hidden = isOpen;
+
+      if (status === 'soon') {
+        statusNotice.textContent = 'Pendaftaran untuk acara ini belum dibuka.';
+      } else if (status === 'closed') {
+        statusNotice.textContent = 'Pendaftaran untuk acara ini sudah ditutup.';
+      } else if (isFull) {
+        statusNotice.textContent = 'Kuota pendaftaran untuk acara ini sudah penuh.';
+      } else {
+        statusNotice.textContent = '';
+      }
+
+      statusNotice.className = 'reg-status reg-status--' + stateClass;
+
+      form.classList.toggle('is-event-closed', !isOpen);
+
+      Array.prototype.forEach.call(formControls, function (control) {
+        if (control === eventSelect || control === submitBtn) return;
+        if (control.hasAttribute('data-copy')) return;
+        control.disabled = !isOpen;
+      });
+
+      submitBtn.disabled = !isOpen;
+
+      if (isOpen) {
+        if (submitBtn.getAttribute('aria-busy') !== 'true') {
+          submitLabel.textContent = idleLabel;
+        }
+      } else if (status === 'soon') {
+        submitLabel.textContent = 'Belum Dibuka';
+      } else if (status === 'closed') {
+        submitLabel.textContent = 'Pendaftaran Ditutup';
+      } else {
+        submitLabel.textContent = 'Kuota Penuh';
+      }
+    }
+
     function updateQty(event) {
       var max = event
         ? Math.max(1, parseInt(event.max_peserta, 10) || defaultMax)
         : defaultMax;
+
+      var remaining = event && event.remaining !== null && event.remaining !== undefined
+        ? parseInt(event.remaining, 10)
+        : null;
+
+      if (remaining !== null && !isNaN(remaining)) {
+        max = Math.min(max, Math.max(0, remaining));
+      }
+
+      qtyInput.max = String(Math.max(1, max));
 
       if (max <= 1) {
         qtyField.hidden = true;
@@ -177,7 +261,6 @@
       }
 
       qtyField.hidden = false;
-      qtyInput.max = max;
       qtyInput.required = true;
       phoneField.classList.remove('reg-field--full');
 
@@ -338,6 +421,8 @@
         updateQty(null);
         updateTnc(null);
         updateArrival(null);
+        updateQuota(null);
+        updateStatus(null);
         setProofRequirement();
         altWaLink.href = buildWaLink({});
         hideAlert();
@@ -366,6 +451,8 @@
       updateQty(event);
       updateTnc(event);
       updateArrival(event);
+      updateQuota(event);
+      updateStatus(event);
       setProofRequirement();
       hideAlert();
     }
@@ -626,6 +713,19 @@
 
       if (submitBtn.getAttribute('aria-busy') === 'true') return;
 
+      var activeEvent = events[eventSelect.value];
+      var activeStatus = activeEvent ? (activeEvent.status || 'open') : 'open';
+
+      if (activeStatus !== 'open') {
+        showAlert(
+          activeStatus === 'soon'
+            ? 'Pendaftaran untuk acara ini belum dibuka.'
+            : 'Pendaftaran untuk acara ini sudah ditutup.',
+          buildWaLink(collect())
+        );
+        return;
+      }
+
       if (!form.reportValidity()) return;
 
       var payload = collect();
@@ -712,6 +812,23 @@
     function showSuccess(data, payload) {
       sent = true;
       setBusy(false);
+
+      var registeredEvent = events[payload.event];
+
+      if (registeredEvent) {
+        if (data.registered !== undefined && data.registered !== null) {
+          registeredEvent.registered = data.registered;
+        }
+        if (data.remaining !== undefined) {
+          registeredEvent.remaining = data.remaining;
+        }
+        if (data.capacity !== undefined) {
+          registeredEvent.max_registrations = data.capacity;
+        }
+        registeredEvent.full = registeredEvent.max_registrations !== null
+          && registeredEvent.max_registrations !== undefined
+          && Number(registeredEvent.remaining) <= 0;
+      }
 
       form.hidden = true;
       successBox.hidden = false;

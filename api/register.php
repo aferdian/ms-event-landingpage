@@ -14,6 +14,7 @@ declare(strict_types=1);
    ========================================================================== */
 
 require __DIR__ . '/../config.php';
+require __DIR__ . '/../lib/counters.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
@@ -291,6 +292,18 @@ if ($event === null) {
     respond(422, ['ok' => false, 'error' => 'invalid_event', 'message' => 'Acara tidak ditemukan.']);
 }
 
+$eventStatus = $event['status'] ?? 'open';
+
+if ($eventStatus !== 'open') {
+    respond(403, [
+        'ok'      => false,
+        'error'   => 'registration_closed',
+        'message' => $eventStatus === 'soon'
+            ? 'Pendaftaran untuk acara ini belum dibuka.'
+            : 'Pendaftaran untuk acara ini sudah ditutup.',
+    ]);
+}
+
 $name = trim(strip_tags((string) ($data['name'] ?? '')));
 $name = preg_replace('/\s+/u', ' ', $name) ?? '';
 $name = mb_substr($name, 0, 100);
@@ -436,12 +449,41 @@ $registrationId = 'MSC12-'
     . '-' . $now->format('Ymd')
     . '-' . strtoupper(bin2hex(random_bytes(3)));
 
+try {
+    $reservation = reserve_event_slots($event, $qty);
+} catch (RuntimeException $exception) {
+    error_log('Carnival 12 counter error: ' . $exception->getMessage());
+
+    respond(503, [
+        'ok'      => false,
+        'error'   => 'counter_unavailable',
+        'message' => 'Counter pendaftaran sedang tidak tersedia. Silakan coba lagi atau hubungi admin.',
+    ]);
+}
+
+if (!$reservation['ok']) {
+    $remaining = (int) $reservation['remaining'];
+
+    respond(409, [
+        'ok'         => false,
+        'error'      => 'quota_full',
+        'message'    => $remaining > 0
+            ? 'Sisa kuota hanya ' . $remaining . ' peserta.'
+            : 'Kuota pendaftaran untuk acara ini sudah penuh.',
+        'remaining'  => $remaining,
+        'registered' => (int) $reservation['registered'],
+        'capacity'   => $reservation['capacity'],
+    ]);
+}
+
 $proofUrl = '';
 
 if ($hasProof) {
     try {
         $proofUrl = store_payment_proof($proofFile, $registrationId, $CONFIG);
     } catch (RuntimeException $exception) {
+        release_event_slots($event, $qty);
+
         respond(422, [
             'ok'      => false,
             'error'   => 'invalid_proof',
@@ -477,6 +519,8 @@ $decoded = json_decode($result['body'], true);
 if ($result['error'] !== null || !is_array($decoded) || ($decoded['ok'] ?? false) !== true) {
     $upstreamError = is_array($decoded) ? ($decoded['error'] ?? null) : null;
 
+    release_event_slots($event, $qty);
+
     error_log(
         'Carnival 12 registration failed: upstream_status=' . $result['status']
         . ' upstream_error=' . ($upstreamError ?? $result['error'] ?? 'invalid_response')
@@ -496,5 +540,8 @@ respond(200, [
     'ok'              => true,
     'registration_id' => (string) ($decoded['registration_id'] ?? $registrationId),
     'sheet'           => (string) ($decoded['sheet'] ?? $event['title']),
+    'registered'      => (int) $reservation['registered'],
+    'remaining'       => $reservation['remaining'] !== null ? (int) $reservation['remaining'] : null,
+    'capacity'        => $reservation['capacity'],
     'wa_url'          => wa_fallback($CONFIG, $event, $form, (string) ($decoded['registration_id'] ?? $registrationId)),
 ]);

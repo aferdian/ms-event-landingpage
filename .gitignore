@@ -6,6 +6,11 @@
 !/uploads/.htaccess
 !/uploads/index.html
 
+# Runtime registration counters (seed comes from config.php)
+/data/*
+!/data/.htaccess
+!/data/index.html
+
 # Local / development leftovers
 /_*.php
 /.env

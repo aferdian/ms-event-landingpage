@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/config.php';
+require __DIR__ . '/lib/counters.php';
 
 $defaultMax = max(1, (int) ($CONFIG['max_peserta'] ?? 10));
 
@@ -177,6 +178,7 @@ function icon(string $name): string
         'arrow-down' => '<path d="M12 5v14M6 13l6 6 6-6"/>',
         'ticket'     => '<path d="M3 9V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/>',
         'bank'       => '<path d="M3 10h18M4 10v9M20 10v9M8 10v9M12 10v9M16 10v9M3 20h18"/><path d="m12 3 9 7H3l9-7Z"/>',
+        'lock'       => '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
         'sparkle'    => '<path d="m12 3 1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z"/>',
     ];
 
@@ -350,7 +352,37 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
 
       <div class="events-grid">
         <?php foreach ($EVENTS as $event): ?>
-          <article class="event-card event-card--<?= e($event['key']) ?><?= $event['image'] !== null ? ' has-media' : '' ?> reveal">
+          <?php
+          $state = event_state($event);
+          $eventStatus = $state['status'];
+          $eventIsOpen = $state['open'];
+          $eventIsFull = $state['full'];
+          $eventCapacity = $state['capacity'];
+          $eventRegistered = $state['registered'];
+          $eventRemaining = $state['remaining'];
+          $eventPercent = ($eventCapacity !== null && $eventCapacity > 0)
+              ? min(100, (int) round($eventRegistered / $eventCapacity * 100))
+              : 0;
+
+          if ($eventStatus === 'soon') {
+              $eventStatusClass = 'soon';
+              $eventStatusText = 'Pendaftaran belum dibuka';
+              $eventStatusCta = 'Belum Dibuka';
+          } elseif ($eventStatus === 'closed') {
+              $eventStatusClass = 'closed';
+              $eventStatusText = 'Pendaftaran ditutup';
+              $eventStatusCta = 'Ditutup';
+          } elseif ($eventIsFull) {
+              $eventStatusClass = 'full';
+              $eventStatusText = 'Kuota pendaftaran penuh';
+              $eventStatusCta = 'Kuota Penuh';
+          } else {
+              $eventStatusClass = 'open';
+              $eventStatusText = '';
+              $eventStatusCta = '';
+          }
+          ?>
+          <article class="event-card event-card--<?= e($event['key']) ?><?= $event['image'] !== null ? ' has-media' : '' ?><?= $eventIsOpen ? '' : ' is-' . e($eventStatusClass) ?> reveal">
             <div class="event-media">
               <?php if ($event['image'] !== null): ?>
                 <img src="<?= e($event['image']) ?>" alt="<?= e($event['alt']) ?>"
@@ -366,6 +398,9 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
             </div>
 
             <div class="event-body">
+              <?php if (!$eventIsOpen): ?>
+                <p class="event-status event-status--<?= e($eventStatusClass) ?>"><?= e($eventStatusText) ?></p>
+              <?php endif; ?>
               <p class="event-kicker"><?= e($event['kicker']) ?></p>
               <h3><?= e($event['title']) ?></h3>
 
@@ -376,6 +411,18 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
                   <a href="<?= e($event['map']) ?>" target="_blank" rel="noopener"><?= e($event['place']) ?></a>
                 </li>
               </ul>
+
+              <?php if ($eventCapacity !== null): ?>
+                <div class="event-quota<?= $eventIsFull ? ' event-quota--full' : '' ?>">
+                  <div class="event-quota-top">
+                    <span><?= (int) $eventRegistered ?> / <?= (int) $eventCapacity ?> peserta</span>
+                    <span><?= $eventIsFull ? 'Penuh' : 'Sisa ' . (int) $eventRemaining ?></span>
+                  </div>
+                  <span class="event-quota-track" aria-hidden="true">
+                    <span style="width: <?= (int) $eventPercent ?>%"></span>
+                  </span>
+                </div>
+              <?php endif; ?>
 
               <p class="event-desc"><?= e($event['desc']) ?></p>
 
@@ -402,11 +449,17 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
                     <?= e($event['price']) ?>
                   </strong>
                 </div>
-                <a class="btn <?= $event['action'] === 'ask' ? 'btn-outline' : 'btn-primary' ?> btn-sm"
-                   <?= register_link_attrs($event) ?>>
-                  <?= icon($event['action'] === 'ask' ? 'whatsapp' : 'ticket') ?>
-                  <?= e($event['cta']) ?>
-                </a>
+                <?php if ($eventIsOpen): ?>
+                  <a class="btn <?= $event['action'] === 'ask' ? 'btn-outline' : 'btn-primary' ?> btn-sm"
+                     <?= register_link_attrs($event) ?>>
+                    <?= icon($event['action'] === 'ask' ? 'whatsapp' : 'ticket') ?>
+                    <?= e($event['cta']) ?>
+                  </a>
+                <?php else: ?>
+                  <button class="btn btn-outline btn-sm" type="button" disabled>
+                    <?= icon('lock') ?> <?= e($eventStatusCta) ?>
+                  </button>
+                <?php endif; ?>
               </div>
             </div>
           </article>
@@ -597,13 +650,25 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
     <?php endif; ?>
 
     <form class="reg-form" id="register-form" action="<?= e($CONFIG['form_endpoint']) ?>" method="post">
-      <div class="reg-field">
+      <div class="reg-field reg-event-field">
         <label for="reg-event">Event</label>
         <div class="reg-select-wrap">
           <select id="reg-event" name="event" required>
             <option value="">Pilih event…</option>
             <?php foreach ($EVENTS as $event): ?>
-              <option value="<?= e($event['key']) ?>"><?= e($event['title']) ?></option>
+              <?php
+              $optionState = event_state($event);
+              if ($optionState['status'] === 'soon') {
+                  $optionSuffix = ' · Belum dibuka';
+              } elseif ($optionState['status'] === 'closed') {
+                  $optionSuffix = ' · Ditutup';
+              } elseif ($optionState['full']) {
+                  $optionSuffix = ' · Kuota penuh';
+              } else {
+                  $optionSuffix = '';
+              }
+              ?>
+              <option value="<?= e($event['key']) ?>"><?= e($event['title'] . $optionSuffix) ?></option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -614,6 +679,9 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
         <strong id="reg-summary-title">Runwalk Carnival</strong>
         <span class="reg-summary-meta" id="reg-summary-meta">Minggu, 13 Desember 2026 · Malang Strudel &amp; Farm</span>
       </div>
+
+      <p class="reg-status" id="reg-status" role="status" aria-live="polite" hidden></p>
+      <p class="reg-quota" id="reg-quota" hidden></p>
 
       <div class="reg-tnc" id="reg-tnc" hidden>
         <p class="reg-tnc-title">Syarat dan Ketentuan</p>
@@ -742,20 +810,29 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
 
 <script type="application/json" id="events-data">
 <?= json_encode(array_map(
-    static fn (array $event): array => [
-        'key'   => $event['key'],
-        'title' => $event['title'],
-        'date'  => $event['date'],
-        'place' => $event['place'],
-        'price' => $event['price'],
-        'tiers' => array_map(
-            static fn (array $tier): array => ['price' => $tier[0], 'note' => $tier[1]],
-            $event['tiers']
-        ),
-        'tnc' => array_values($event['tnc'] ?? []),
-        'arrival_dates' => (object) ($event['arrival_dates'] ?? []),
-        'max_peserta' => max(1, (int) ($event['max_peserta'] ?? $defaultMax)),
-    ],
+    static function (array $event) use ($defaultMax): array {
+        $state = event_state($event);
+
+        return [
+            'key'   => $event['key'],
+            'status' => $state['status'],
+            'title' => $event['title'],
+            'date'  => $event['date'],
+            'place' => $event['place'],
+            'price' => $event['price'],
+            'tiers' => array_map(
+                static fn (array $tier): array => ['price' => $tier[0], 'note' => $tier[1]],
+                $event['tiers']
+            ),
+            'tnc' => array_values($event['tnc'] ?? []),
+            'arrival_dates' => (object) ($event['arrival_dates'] ?? []),
+            'max_peserta' => max(1, (int) ($event['max_peserta'] ?? $defaultMax)),
+            'registered' => $state['registered'],
+            'max_registrations' => $state['capacity'],
+            'remaining' => $state['remaining'],
+            'full' => $state['full'],
+        ];
+    },
     $EVENTS
 ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>
 </script>

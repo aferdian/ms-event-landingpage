@@ -184,6 +184,11 @@ CTA kartu / hero / header
   `arrival_dates` (18/19/20 Desember) yang wajib dipilih dan digabung ke Keterangan.
 - Jumlah peserta default 10. Tambahkan `'max_peserta' => n` pada event untuk override.
   Jika nilainya 1, field disembunyikan dan qty otomatis 1.
+- Status acara per event: `'status' => 'open' | 'soon' | 'closed'`. Selain `open`,
+  tombol kartu dinonaktifkan, form dinonaktifkan, dan API menolak pendaftaran.
+- Counter pendaftaran disimpan di `data/registrations.json` dan bertambah sesuai `qty`.
+  Hanya event dengan `max_registrations` yang dibatasi dan menampilkan kuota.
+  Runwalk: kuota 200, seed 104 (`initial_registered`).
 - Petunjuk pembayaran, nomor rekening, dan nama pemilik diambil dari `payment_bank`,
   `payment_account`, dan `payment_holder` di `config.php` — tidak perlu mengubah HTML.
 - `api/register.php` memvalidasi seluruh input, membuat Registration ID
@@ -222,7 +227,9 @@ Langkah deploy spreadsheet + Apps Script ada di `google-apps-script/README.md`.
 |---|---|
 | `config.php` | Config registrasi + katalog `$EVENTS` (dipakai halaman dan API) |
 | `index.php` | Markup halaman, modal form, JSON data acara untuk JS |
-| `api/register.php` | Validasi server-side, simpan bukti transfer, Registration ID, proxy ke Apps Script |
+| `api/register.php` | Validasi server-side, simpan bukti transfer, Registration ID, counter kuota, proxy ke Apps Script |
+| `lib/counters.php` | Counter JSON, reservasi/rollback kuota dengan file lock |
+| `data/registrations.json` | Counter runtime (ignored Git) + `.htaccess` pengaman |
 | `uploads/` | Bukti transfer (foto terkompres) + `.htaccess` pengaman |
 | `google-apps-script/Code.gs` | Penerima JSON → tulis baris ke sheet acara |
 | `google-apps-script/README.md` | Panduan deploy, token, tes, keamanan |
