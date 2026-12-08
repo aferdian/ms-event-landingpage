@@ -189,6 +189,8 @@ CTA kartu / hero / header
 - Counter pendaftaran disimpan di `data/registrations.json` dan bertambah sesuai `qty`.
   Hanya event dengan `max_registrations` yang dibatasi dan menampilkan kuota.
   Runwalk: kuota 200, seed 104 (`initial_registered`).
+- HTML boleh di-cache: `assets/app.js` memanggil `api/counters.php?t=...` (no-store)
+  saat page load/dialog open untuk memperbarui kuota kartu dan form.
 - Little Farmer punya `companion_fee` (Rp15.000), `free_companions` (1 per peserta), dan
   `max_companions` (10). Total = (paket × jumlah peserta) + (pendamping - jumlah peserta) × fee;
   tampil sebelum Petunjuk Pembayaran dan digabung ke kolom Keterangan, bukan kolom baru.
@@ -231,6 +233,7 @@ Langkah deploy spreadsheet + Apps Script ada di `google-apps-script/README.md`.
 | `config.php` | Config registrasi + katalog `$EVENTS` (dipakai halaman dan API) |
 | `index.php` | Markup halaman, modal form, JSON data acara untuk JS |
 | `api/register.php` | Validasi server-side, simpan bukti transfer, Registration ID, counter kuota, proxy ke Apps Script |
+| `api/counters.php` | Endpoint read-only angka kuota, `no-store`, untuk refresh saat HTML di-cache |
 | `lib/counters.php` | Counter JSON, reservasi/rollback kuota dengan file lock |
 | `data/registrations.json` | Counter runtime (ignored Git) + `.htaccess` pengaman |
 | `uploads/` | Bukti transfer (foto terkompres) + `.htaccess` pengaman |

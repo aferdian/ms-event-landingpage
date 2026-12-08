@@ -101,6 +101,7 @@
 
     var endpoint = dialog.dataset.endpoint;
     var waNumber = dialog.dataset.wa;
+    var countersEndpoint = dialog.dataset.counters || 'api/counters.php';
     var defaultMax = parseInt(dialog.dataset.defaultMax, 10) || 10;
     var bankName = dialog.dataset.bank || '';
     var bankAccount = dialog.dataset.account || '';
@@ -195,6 +196,84 @@
       quotaNotice.textContent = remaining <= 0
         ? 'Kuota pendaftaran penuh (' + registered + ' / ' + capacity + ' peserta).'
         : 'Terdaftar ' + registered + ' / ' + capacity + ' peserta · sisa ' + remaining + '.';
+    }
+
+    function updateQuotaDom() {
+      document.querySelectorAll('[data-quota-event]').forEach(function (element) {
+        var event = events[element.getAttribute('data-quota-event')];
+
+        if (!event || event.max_registrations === null || event.max_registrations === undefined) {
+          return;
+        }
+
+        var capacity = Number(event.max_registrations);
+        var registered = Number(event.registered) || 0;
+        var remaining = event.remaining === null || event.remaining === undefined
+          ? Math.max(0, capacity - registered)
+          : Number(event.remaining);
+        var full = event.full === true || remaining <= 0;
+        var percent = capacity > 0 ? Math.min(100, Math.round((registered / capacity) * 100)) : 0;
+        var registeredElement = element.querySelector('[data-quota-registered]');
+        var remainingElement = element.querySelector('[data-quota-remaining]');
+        var barElement = element.querySelector('[data-quota-bar]');
+
+        if (registeredElement) {
+          registeredElement.textContent = registered + ' / ' + capacity + ' peserta';
+        }
+        if (remainingElement) {
+          remainingElement.textContent = full ? 'Penuh' : 'Sisa ' + remaining;
+        }
+        if (barElement) {
+          barElement.style.width = percent + '%';
+        }
+
+        element.classList.toggle('event-quota--full', full);
+      });
+    }
+
+    function refreshCounters() {
+      var separator = countersEndpoint.indexOf('?') === -1 ? '?' : '&';
+
+      fetch(countersEndpoint + separator + 't=' + Date.now(), {
+        cache: 'no-store',
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || data.ok !== true || !data.events) return;
+
+          Object.keys(data.events).forEach(function (key) {
+            var event = events[key];
+            var state = data.events[key];
+
+            if (!event || !state) return;
+
+            event.status = state.status || event.status;
+            event.registered = Number(state.registered) || 0;
+            event.max_registrations = state.capacity === null || state.capacity === undefined
+              ? null
+              : Number(state.capacity);
+            event.remaining = state.remaining === null || state.remaining === undefined
+              ? null
+              : Number(state.remaining);
+            event.full = state.full === true;
+          });
+
+          updateQuotaDom();
+
+          var selected = events[eventSelect.value];
+
+          if (selected && dialog.open && successBox.hidden) {
+            updateQty(selected);
+            updateQuota(selected);
+            updateStatus(selected);
+          }
+        })
+        .catch(function () {
+          // Silent: the server-rendered values remain as fallback.
+        });
     }
 
     function updateStatus(event) {
@@ -692,6 +771,7 @@
       }
 
       updateSummary();
+      refreshCounters();
       document.body.classList.add('modal-open');
       dialog.showModal();
     }
@@ -972,6 +1052,8 @@
         registeredEvent.full = registeredEvent.max_registrations !== null
           && registeredEvent.max_registrations !== undefined
           && Number(registeredEvent.remaining) <= 0;
+
+        updateQuotaDom();
       }
 
       form.hidden = true;
@@ -991,5 +1073,7 @@
       if (shell) shell.scrollTop = 0;
       successBox.focus({ preventScroll: true });
     }
+
+    refreshCounters();
   }
 })();

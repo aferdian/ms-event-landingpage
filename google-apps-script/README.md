@@ -173,6 +173,9 @@ Counter disimpan sederhana di `data/registrations.json`:
   kembali ke nilai seed.
 - Counter ini bukan hasil hitung ulang dari spreadsheet. Jika baris dihapus manual, sesuaikan
   `data/registrations.json` juga.
+- Halaman boleh di-cache oleh hosting/CDN: browser memanggil `api/counters.php` dengan
+  `Cache-Control: no-store` + timestamp untuk memperbarui angka kuota. Endpoint hanya
+  mengembalikan angka, bukan data pribadi.
 - Folder `data/` harus writable oleh PHP. `.htaccess` di dalamnya memblokir akses langsung.
 - File JSON di-ignore Git; seed tetap aman di `config.php`.
 

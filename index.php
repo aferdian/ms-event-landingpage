@@ -5,6 +5,8 @@ require __DIR__ . '/config.php';
 require __DIR__ . '/lib/counters.php';
 
 $defaultMax = max(1, (int) ($CONFIG['max_peserta'] ?? 10));
+$cssVersion = @filemtime(__DIR__ . '/assets/style.css') ?: time();
+$jsVersion = @filemtime(__DIR__ . '/assets/app.js') ?: time();
 
 $MEDIA_PARTNERS = [
     'Amazing Malang',
@@ -210,7 +212,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=<?= (int) $cssVersion ?>">
 <noscript><style>.js .reveal{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
@@ -413,13 +415,14 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
               </ul>
 
               <?php if ($eventCapacity !== null): ?>
-                <div class="event-quota<?= $eventIsFull ? ' event-quota--full' : '' ?>">
+                <div class="event-quota<?= $eventIsFull ? ' event-quota--full' : '' ?>"
+                     data-quota-event="<?= e($event['key']) ?>">
                   <div class="event-quota-top">
-                    <span><?= (int) $eventRegistered ?> / <?= (int) $eventCapacity ?> peserta</span>
-                    <span><?= $eventIsFull ? 'Penuh' : 'Sisa ' . (int) $eventRemaining ?></span>
+                    <span data-quota-registered><?= (int) $eventRegistered ?> / <?= (int) $eventCapacity ?> peserta</span>
+                    <span data-quota-remaining><?= $eventIsFull ? 'Penuh' : 'Sisa ' . (int) $eventRemaining ?></span>
                   </div>
                   <span class="event-quota-track" aria-hidden="true">
-                    <span style="width: <?= (int) $eventPercent ?>%"></span>
+                    <span data-quota-bar style="width: <?= (int) $eventPercent ?>%"></span>
                   </span>
                 </div>
               <?php endif; ?>
@@ -634,6 +637,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
         data-ready="<?= forms_ready() ? '1' : '0' ?>"
         data-wa="<?= e(wa_digits()) ?>"
         data-default-max="<?= e((string) $defaultMax) ?>"
+        data-counters="api/counters.php"
         data-bank="<?= e($CONFIG['payment_bank']) ?>"
         data-account="<?= e($CONFIG['payment_account']) ?>"
         data-holder="<?= e($CONFIG['payment_holder']) ?>">
@@ -869,6 +873,6 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
     ),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>
 </script>
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v=<?= (int) $jsVersion ?>" defer></script>
 </body>
 </html>
