@@ -688,14 +688,6 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
         <ul id="reg-tnc-list"></ul>
       </div>
 
-      <div class="reg-field" id="reg-arrival-field" hidden>
-        <label for="reg-arrival">Tanggal Kedatangan <span class="req" aria-hidden="true">*</span></label>
-        <div class="reg-select-wrap">
-          <select id="reg-arrival" name="arrival_date"></select>
-        </div>
-        <p class="reg-hint">1 tiket berlaku untuk 1x kedatangan.</p>
-      </div>
-
       <div class="reg-grid">
         <div class="reg-field reg-field--full">
           <label for="reg-name">Nama lengkap <span class="req" aria-hidden="true">*</span></label>
@@ -715,6 +707,21 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
                  min="1" max="<?= $defaultMax ?>" value="1">
         </div>
 
+        <div class="reg-field" id="reg-companion-field" hidden>
+          <label for="reg-companions">Jumlah Pendamping <span class="req" aria-hidden="true">*</span></label>
+          <input id="reg-companions" name="companions" type="number" inputmode="numeric"
+                 min="1" max="10" value="1" disabled>
+          <p class="reg-hint" id="reg-companion-hint">1 pendamping gratis. Pendamping tambahan dikenakan biaya.</p>
+        </div>
+
+        <div class="reg-field" id="reg-arrival-field" hidden>
+          <label for="reg-arrival">Tanggal Kedatangan <span class="req" aria-hidden="true">*</span></label>
+          <div class="reg-select-wrap">
+            <select id="reg-arrival" name="arrival_date"></select>
+          </div>
+          <p class="reg-hint">1 tiket berlaku untuk 1x kedatangan.</p>
+        </div>
+
         <div class="reg-field reg-field--full">
           <label for="reg-email">Email <span class="opt">(opsional)</span></label>
           <input id="reg-email" name="email" type="email" autocomplete="email" maxlength="120"
@@ -726,13 +733,6 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
           <div class="reg-select-wrap">
             <select id="reg-ticket" name="ticket"></select>
           </div>
-        </div>
-
-        <div class="reg-field reg-field--full" id="reg-companion-field" hidden>
-          <label for="reg-companions">Jumlah Pendamping <span class="req" aria-hidden="true">*</span></label>
-          <input id="reg-companions" name="companions" type="number" inputmode="numeric"
-                 min="1" max="10" value="1" disabled>
-          <p class="reg-hint" id="reg-companion-hint">1 pendamping gratis. Pendamping tambahan dikenakan biaya.</p>
         </div>
 
         <div class="reg-field reg-field--full">
