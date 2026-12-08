@@ -51,7 +51,7 @@ $MAPS = [
 
    max_registrations: kapasitas peserta (opsional)
    initial_registered: nilai awal counter JSON (opsional)
-   companion_fee/free_companions/max_companions: aturan pendamping Little Farmer
+   companion_fee/free_companions/max_companions: aturan pendamping Little Farmer (free per peserta)
    -------------------------------------------------------------------------- */
 
 $EVENTS = [

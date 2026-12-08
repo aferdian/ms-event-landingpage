@@ -180,9 +180,9 @@ Counter disimpan sederhana di `data/registrations.json`:
 
 - Input **Jumlah Pendamping** hanya muncul untuk Little Farmer.
 - Default `1`, bisa diubah, maksimal `10`.
-- 1 pendamping gratis; pendamping tambahan Rp15.000/orang.
-- Total = harga paket + ((pendamping - 1 gratis) × Rp15.000). Total tampil di atas
-  Petunjuk Pembayaran.
+- 1 pendamping gratis **per peserta**; pendamping tambahan Rp15.000/orang.
+- Total = (harga paket × jumlah peserta) + ((pendamping - jumlah peserta) × Rp15.000).
+  Total tampil di atas Petunjuk Pembayaran.
 - Config:
   ```php
   'companion_fee'    => 15000,

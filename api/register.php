@@ -397,12 +397,13 @@ if (isset($event['max_companions'])) {
         ]);
     }
 
-    $freeCompanions = max(0, (int) ($event['free_companions'] ?? 1));
+    $freeCompanionsPerParticipant = max(0, (int) ($event['free_companions'] ?? 1));
+    $freeCompanions = $qty * $freeCompanionsPerParticipant;
     $companionFee = max(0, (int) ($event['companion_fee'] ?? 0));
     $extraCompanions = max(0, $companions - $freeCompanions);
     $packagePriceText = $ticketPriceValue !== '' ? $ticketPriceValue : (string) ($event['price'] ?? '');
     $packagePrice = (int) preg_replace('/\D/', '', $packagePriceText);
-    $totalPayment = $packagePrice + ($extraCompanions * $companionFee);
+    $totalPayment = ($packagePrice * $qty) + ($extraCompanions * $companionFee);
 
     $companionSummary = 'Pendamping: ' . $companions . ' (' . $extraCompanions . ' berbayar) · Total: Rp'
         . number_format($totalPayment, 0, ',', '.');

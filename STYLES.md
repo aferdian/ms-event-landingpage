@@ -189,9 +189,9 @@ CTA kartu / hero / header
 - Counter pendaftaran disimpan di `data/registrations.json` dan bertambah sesuai `qty`.
   Hanya event dengan `max_registrations` yang dibatasi dan menampilkan kuota.
   Runwalk: kuota 200, seed 104 (`initial_registered`).
-- Little Farmer punya `companion_fee` (Rp15.000), `free_companions` (1), dan
-  `max_companions` (10). Total paket + pendamping tampil sebelum Petunjuk Pembayaran dan
-  digabung ke kolom Keterangan, bukan kolom baru.
+- Little Farmer punya `companion_fee` (Rp15.000), `free_companions` (1 per peserta), dan
+  `max_companions` (10). Total = (paket × jumlah peserta) + (pendamping - jumlah peserta) × fee;
+  tampil sebelum Petunjuk Pembayaran dan digabung ke kolom Keterangan, bukan kolom baru.
 - Petunjuk pembayaran, nomor rekening, dan nama pemilik diambil dari `payment_bank`,
   `payment_account`, dan `payment_holder` di `config.php` — tidak perlu mengubah HTML.
 - `api/register.php` memvalidasi seluruh input, membuat Registration ID

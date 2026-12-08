@@ -282,9 +282,13 @@
       return 'Rp' + Math.round(value).toLocaleString('id-ID');
     }
 
-    function computeTotal(event, ticketValue, companions) {
+    function computeTotal(event, ticketValue, qtyValue, companions) {
       var price = parseRupiah(ticketValue || (event && event.price) || '');
-      var free = event && event.free_companions !== null && event.free_companions !== undefined
+      var maxQty = event && event.max_peserta !== null && event.max_peserta !== undefined
+        ? Math.max(1, parseInt(event.max_peserta, 10) || defaultMax)
+        : defaultMax;
+      var qty = Math.min(Math.max(parseInt(qtyValue, 10) || 1, 1), maxQty);
+      var freePerParticipant = event && event.free_companions !== null && event.free_companions !== undefined
         ? Math.max(0, parseInt(event.free_companions, 10) || 0)
         : 1;
       var fee = event && event.companion_fee !== null && event.companion_fee !== undefined
@@ -294,15 +298,18 @@
         ? Math.max(1, parseInt(event.max_companions, 10) || 10)
         : 1;
       var count = Math.min(Math.max(parseInt(companions, 10) || 1, 1), max);
+      var free = qty * freePerParticipant;
       var extra = Math.max(0, count - free);
 
       return {
         price: price,
+        qty: qty,
+        freePerParticipant: freePerParticipant,
         free: free,
         fee: fee,
         count: count,
         extra: extra,
-        total: price + extra * fee
+        total: (price * qty) + (extra * fee)
       };
     }
 
@@ -312,11 +319,14 @@
         return;
       }
 
-      var calc = computeTotal(event, ticketSelect.value, companionsInput.value);
+      var calc = computeTotal(event, ticketSelect.value, qtyInput.value, companionsInput.value);
+      var packageText = calc.qty > 1
+        ? 'Paket ' + formatRupiah(calc.price) + ' × ' + calc.qty + ' peserta'
+        : 'Paket ' + formatRupiah(calc.price);
 
       totalBreakdown.textContent = calc.extra > 0
-        ? 'Paket ' + formatRupiah(calc.price) + ' + ' + calc.extra + ' pendamping tambahan × ' + formatRupiah(calc.fee)
-        : 'Paket ' + formatRupiah(calc.price) + ' · ' + calc.free + ' pendamping gratis';
+        ? packageText + ' + ' + calc.extra + ' pendamping tambahan × ' + formatRupiah(calc.fee)
+        : packageText + ' · ' + calc.free + ' pendamping gratis';
       totalAmount.textContent = formatRupiah(calc.total);
       totalBox.hidden = false;
     }
@@ -350,7 +360,7 @@
         ? Math.max(0, parseInt(event.companion_fee, 10) || 0)
         : 0;
 
-      companionHint.textContent = free + ' pendamping gratis. Pendamping tambahan ' + formatRupiah(fee) + '/orang.';
+      companionHint.textContent = free + ' pendamping gratis per peserta. Pendamping tambahan ' + formatRupiah(fee) + '/orang.';
 
       updateTotal(event);
     }
@@ -610,7 +620,7 @@
       if (payload.ticket) lines.push('Paket: ' + payload.ticket);
 
       if (event && event.max_companions && payload.companions) {
-        var companionCalc = computeTotal(event, payload.ticket || event.price, payload.companions);
+        var companionCalc = computeTotal(event, payload.ticket || event.price, payload.qty || 1, payload.companions);
         lines.push('Pendamping: ' + companionCalc.count + ' (' + companionCalc.extra + ' berbayar)');
         lines.push('Total: ' + formatRupiah(companionCalc.total));
       }
@@ -730,6 +740,21 @@
     });
 
     companionsInput.addEventListener('change', clampCompanions);
+
+    qtyInput.addEventListener('input', function () {
+      updateTotal(events[eventSelect.value]);
+    });
+
+    qtyInput.addEventListener('change', function () {
+      var event = events[eventSelect.value];
+
+      if (!event) return;
+
+      var max = Math.max(1, parseInt(event.max_peserta, 10) || defaultMax);
+      var value = parseInt(qtyInput.value, 10) || 1;
+      qtyInput.value = String(Math.min(Math.max(value, 1), max));
+      updateTotal(event);
+    });
 
     proofInput.addEventListener('change', function () {
       var file = proofInput.files[0];
