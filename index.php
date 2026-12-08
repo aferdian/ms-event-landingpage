@@ -728,6 +728,13 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
           </div>
         </div>
 
+        <div class="reg-field reg-field--full" id="reg-companion-field" hidden>
+          <label for="reg-companions">Jumlah Pendamping <span class="req" aria-hidden="true">*</span></label>
+          <input id="reg-companions" name="companions" type="number" inputmode="numeric"
+                 min="1" max="10" value="1" disabled>
+          <p class="reg-hint" id="reg-companion-hint">1 pendamping gratis. Pendamping tambahan dikenakan biaya.</p>
+        </div>
+
         <div class="reg-field reg-field--full">
           <label for="reg-notes">Keterangan <span class="opt">(opsional)</span></label>
           <textarea id="reg-notes" name="notes" rows="3" maxlength="500"
@@ -735,12 +742,20 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
         </div>
       </div>
 
+      <div class="reg-total" id="reg-total" hidden>
+        <div>
+          <p class="reg-total-label">Total Pembayaran</p>
+          <p class="reg-total-breakdown" id="reg-total-breakdown"></p>
+        </div>
+        <strong class="reg-total-amount" id="reg-total-amount">Rp35.000</strong>
+      </div>
+
       <div class="reg-payment">
         <div class="reg-payment-head">
           <span class="reg-payment-icon"><?= icon('bank') ?></span>
           <div>
             <p class="reg-payment-title">Petunjuk Pembayaran</p>
-            <p class="reg-payment-text">Transfer sesuai HTM ke rekening berikut, lalu unggah bukti transfer di bawah.</p>
+            <p class="reg-payment-text">Transfer sesuai total pembayaran ke rekening berikut, lalu unggah bukti transfer di bawah.</p>
           </div>
         </div>
         <dl class="reg-bank">
@@ -827,6 +842,9 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
             'tnc' => array_values($event['tnc'] ?? []),
             'arrival_dates' => (object) ($event['arrival_dates'] ?? []),
             'max_peserta' => max(1, (int) ($event['max_peserta'] ?? $defaultMax)),
+            'companion_fee' => isset($event['companion_fee']) ? (int) $event['companion_fee'] : null,
+            'free_companions' => isset($event['free_companions']) ? (int) $event['free_companions'] : null,
+            'max_companions' => isset($event['max_companions']) ? (int) $event['max_companions'] : null,
             'registered' => $state['registered'],
             'max_registrations' => $state['capacity'],
             'remaining' => $state['remaining'],

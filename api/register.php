@@ -346,11 +346,14 @@ if ($qty < 1 || $qty > $maxQty) {
 }
 
 $ticket = '';
+$ticketPriceValue = '';
+
 if ($event['tiers'] !== []) {
     $requested = trim((string) ($data['ticket'] ?? ''));
 
     foreach ($event['tiers'] as $tier) {
         if ($tier[0] === $requested) {
+            $ticketPriceValue = $tier[0];
             $ticket = $tier[0] . ' — ' . $tier[1];
             break;
         }
@@ -379,6 +382,32 @@ if ($arrivalDates !== []) {
 
     $arrivalLabel = $arrivalDates[$requestedArrival];
     $notes = 'Tanggal kedatangan: ' . $arrivalLabel . ($notes !== '' ? "\n" . $notes : '');
+    $notes = mb_substr($notes, 0, 500);
+}
+
+if (isset($event['max_companions'])) {
+    $maxCompanions = max(1, (int) $event['max_companions']);
+    $companions = (int) ($data['companions'] ?? 1);
+
+    if ($companions < 1 || $companions > $maxCompanions) {
+        respond(422, [
+            'ok'      => false,
+            'error'   => 'invalid_companions',
+            'message' => 'Jumlah pendamping harus antara 1 dan ' . $maxCompanions . '.',
+        ]);
+    }
+
+    $freeCompanions = max(0, (int) ($event['free_companions'] ?? 1));
+    $companionFee = max(0, (int) ($event['companion_fee'] ?? 0));
+    $extraCompanions = max(0, $companions - $freeCompanions);
+    $packagePriceText = $ticketPriceValue !== '' ? $ticketPriceValue : (string) ($event['price'] ?? '');
+    $packagePrice = (int) preg_replace('/\D/', '', $packagePriceText);
+    $totalPayment = $packagePrice + ($extraCompanions * $companionFee);
+
+    $companionSummary = 'Pendamping: ' . $companions . ' (' . $extraCompanions . ' berbayar) · Total: Rp'
+        . number_format($totalPayment, 0, ',', '.');
+
+    $notes = $companionSummary . ($notes !== '' ? "\n" . $notes : '');
     $notes = mb_substr($notes, 0, 500);
 }
 

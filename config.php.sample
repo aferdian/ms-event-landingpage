@@ -51,6 +51,7 @@ $MAPS = [
 
    max_registrations: kapasitas peserta (opsional)
    initial_registered: nilai awal counter JSON (opsional)
+   companion_fee/free_companions/max_companions: aturan pendamping Little Farmer
    -------------------------------------------------------------------------- */
 
 $EVENTS = [
@@ -154,6 +155,9 @@ $EVENTS = [
     [
         'key'      => 'little-farmer',
         'status'   => 'open',
+        'companion_fee' => 15000,
+        'free_companions' => 1,
+        'max_companions' => 10,
         'no'       => '06',
         'kicker'   => 'Family Activity',
         'title'    => 'Little Farmer Week 2',
@@ -175,6 +179,7 @@ $EVENTS = [
             'Tidak ada batasan usia anak untuk mengikuti acara ini',
             '1 tiket berlaku untuk 1x kedatangan',
             'Bebas memilih tanggal kedatangan (pilih saat mengisi formulir)',
+            'Tambahan pendamping @15.000/orang (misal: 1 anak dgn 2 pendamping = Rp35.000 + Rp15.000 = Rp50.000)',
         ],
         'arrival_dates' => [
             '2026-12-18' => '18 Desember 2026',

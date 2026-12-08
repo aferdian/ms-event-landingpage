@@ -116,6 +116,12 @@
     var qtyInput = document.getElementById('reg-qty');
     var qtyField = document.getElementById('reg-qty-field');
     var phoneField = document.getElementById('reg-phone-field');
+    var companionField = document.getElementById('reg-companion-field');
+    var companionsInput = document.getElementById('reg-companions');
+    var companionHint = document.getElementById('reg-companion-hint');
+    var totalBox = document.getElementById('reg-total');
+    var totalBreakdown = document.getElementById('reg-total-breakdown');
+    var totalAmount = document.getElementById('reg-total-amount');
     var notesInput = document.getElementById('reg-notes');
     var consentInput = form.querySelector('input[name="consent"]');
     var honeyInput = document.getElementById('reg-website');
@@ -266,6 +272,100 @@
 
       var current = parseInt(qtyInput.value, 10) || 1;
       qtyInput.value = String(Math.min(Math.max(current, 1), max));
+    }
+
+    function parseRupiah(value) {
+      return parseInt(String(value || '').replace(/\D/g, ''), 10) || 0;
+    }
+
+    function formatRupiah(value) {
+      return 'Rp' + Math.round(value).toLocaleString('id-ID');
+    }
+
+    function computeTotal(event, ticketValue, companions) {
+      var price = parseRupiah(ticketValue || (event && event.price) || '');
+      var free = event && event.free_companions !== null && event.free_companions !== undefined
+        ? Math.max(0, parseInt(event.free_companions, 10) || 0)
+        : 1;
+      var fee = event && event.companion_fee !== null && event.companion_fee !== undefined
+        ? Math.max(0, parseInt(event.companion_fee, 10) || 0)
+        : 0;
+      var max = event && event.max_companions !== null && event.max_companions !== undefined
+        ? Math.max(1, parseInt(event.max_companions, 10) || 10)
+        : 1;
+      var count = Math.min(Math.max(parseInt(companions, 10) || 1, 1), max);
+      var extra = Math.max(0, count - free);
+
+      return {
+        price: price,
+        free: free,
+        fee: fee,
+        count: count,
+        extra: extra,
+        total: price + extra * fee
+      };
+    }
+
+    function updateTotal(event) {
+      if (!event || event.max_companions === null || event.max_companions === undefined || Number(event.max_companions) <= 0 || ticketField.hidden) {
+        totalBox.hidden = true;
+        return;
+      }
+
+      var calc = computeTotal(event, ticketSelect.value, companionsInput.value);
+
+      totalBreakdown.textContent = calc.extra > 0
+        ? 'Paket ' + formatRupiah(calc.price) + ' + ' + calc.extra + ' pendamping tambahan × ' + formatRupiah(calc.fee)
+        : 'Paket ' + formatRupiah(calc.price) + ' · ' + calc.free + ' pendamping gratis';
+      totalAmount.textContent = formatRupiah(calc.total);
+      totalBox.hidden = false;
+    }
+
+    function updateCompanions(event) {
+      var max = event && event.max_companions !== null && event.max_companions !== undefined
+        ? Math.max(1, parseInt(event.max_companions, 10) || 10)
+        : 0;
+
+      if (!max) {
+        companionField.hidden = true;
+        companionsInput.disabled = true;
+        companionsInput.required = false;
+        companionsInput.value = '1';
+        totalBox.hidden = true;
+        return;
+      }
+
+      companionField.hidden = false;
+      companionsInput.disabled = false;
+      companionsInput.required = true;
+      companionsInput.max = String(max);
+
+      var current = parseInt(companionsInput.value, 10) || 1;
+      companionsInput.value = String(Math.min(Math.max(current, 1), max));
+
+      var free = event.free_companions !== null && event.free_companions !== undefined
+        ? Math.max(0, parseInt(event.free_companions, 10) || 0)
+        : 1;
+      var fee = event.companion_fee !== null && event.companion_fee !== undefined
+        ? Math.max(0, parseInt(event.companion_fee, 10) || 0)
+        : 0;
+
+      companionHint.textContent = free + ' pendamping gratis. Pendamping tambahan ' + formatRupiah(fee) + '/orang.';
+
+      updateTotal(event);
+    }
+
+    function clampCompanions() {
+      var event = events[eventSelect.value];
+
+      if (!event || event.max_companions === null || event.max_companions === undefined) {
+        return;
+      }
+
+      var max = Math.max(1, parseInt(event.max_companions, 10) || 10);
+      var value = parseInt(companionsInput.value, 10) || 1;
+      companionsInput.value = String(Math.min(Math.max(value, 1), max));
+      updateTotal(event);
     }
 
     function updateTnc(event) {
@@ -419,6 +519,7 @@
         ticketField.hidden = true;
         ticketSelect.required = false;
         updateQty(null);
+        updateCompanions(null);
         updateTnc(null);
         updateArrival(null);
         updateQuota(null);
@@ -449,6 +550,7 @@
 
       altWaLink.href = buildWaLink({ event: event.key });
       updateQty(event);
+      updateCompanions(event);
       updateTnc(event);
       updateArrival(event);
       updateQuota(event);
@@ -466,6 +568,7 @@
         qty: parseInt(qtyInput.value, 10) || 1,
         ticket: ticketField.hidden ? '' : ticketSelect.value,
         arrival_date: arrivalField.hidden ? '' : arrivalSelect.value,
+        companions: companionField.hidden ? '' : companionsInput.value,
         notes: notesInput.value.trim(),
         consent: consentInput.checked ? 1 : 0,
         website: honeyInput.value,
@@ -505,6 +608,12 @@
       if (payload.email) lines.push('Email: ' + payload.email);
       if (payload.qty) lines.push('Jumlah peserta: ' + payload.qty);
       if (payload.ticket) lines.push('Paket: ' + payload.ticket);
+
+      if (event && event.max_companions && payload.companions) {
+        var companionCalc = computeTotal(event, payload.ticket || event.price, payload.companions);
+        lines.push('Pendamping: ' + companionCalc.count + ' (' + companionCalc.extra + ' berbayar)');
+        lines.push('Total: ' + formatRupiah(companionCalc.total));
+      }
 
       if (payload.arrival_date && event && event.arrival_dates && event.arrival_dates[payload.arrival_date]) {
         lines.push('Tanggal kedatangan: ' + event.arrival_dates[payload.arrival_date]);
@@ -611,6 +720,16 @@
     });
 
     eventSelect.addEventListener('change', updateSummary);
+
+    ticketSelect.addEventListener('change', function () {
+      updateTotal(events[eventSelect.value]);
+    });
+
+    companionsInput.addEventListener('input', function () {
+      updateTotal(events[eventSelect.value]);
+    });
+
+    companionsInput.addEventListener('change', clampCompanions);
 
     proofInput.addEventListener('change', function () {
       var file = proofInput.files[0];

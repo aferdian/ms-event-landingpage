@@ -141,7 +141,7 @@ Kalau `api/register.php` sudah terhubung, uji juga form dari website.
 | G | Email |
 | H | Jumlah peserta |
 | I | Paket (khusus Little Farmer) |
-| J | Keterangan (catatan pendaftar + tanggal kedatangan Little Farmer) |
+| J | Keterangan (catatan + tanggal kedatangan + pendamping/total Little Farmer) |
 | K | Persetujuan data |
 | L | Sumber (halaman/form) |
 | M | User agent |
@@ -175,6 +175,22 @@ Counter disimpan sederhana di `data/registrations.json`:
   `data/registrations.json` juga.
 - Folder `data/` harus writable oleh PHP. `.htaccess` di dalamnya memblokir akses langsung.
 - File JSON di-ignore Git; seed tetap aman di `config.php`.
+
+## Pendamping Little Farmer
+
+- Input **Jumlah Pendamping** hanya muncul untuk Little Farmer.
+- Default `1`, bisa diubah, maksimal `10`.
+- 1 pendamping gratis; pendamping tambahan Rp15.000/orang.
+- Total = harga paket + ((pendamping - 1 gratis) × Rp15.000). Total tampil di atas
+  Petunjuk Pembayaran.
+- Config:
+  ```php
+  'companion_fee'    => 15000,
+  'free_companions'  => 1,
+  'max_companions'   => 10,
+  ```
+- Pendamping dan total digabung ke kolom **Keterangan (J)**:
+  `Pendamping: 2 (1 berbayar) · Total: Rp50.000` — tidak ada kolom baru.
 
 ## Troubleshooting 502
 
