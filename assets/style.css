@@ -1200,8 +1200,8 @@ body.modal-open { overflow: hidden; }
   color: var(--muted);
 }
 .reg-quota.is-full { color: #8a2418; font-weight: 600; }
-.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.reg-field { display: grid; gap: 6px; min-width: 0; }
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.reg-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .reg-field--full { grid-column: 1 / -1; }
 .reg-field label {
   font-size: 11px;
