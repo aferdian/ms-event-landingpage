@@ -477,7 +477,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
       <div class="section-head section-head--center reveal">
         <p class="eyebrow eyebrow--center">Galeri</p>
         <h2 id="gallery-title">12 Years<br><em>of Memories.</em></h2>
-        <p>Dokumentasi dan materi kampanye Malang Strudel Carnival — dari poster utama sampai acara favorit tahun ini.</p>
+        <!--<p>Dokumentasi dan materi kampanye Malang Strudel Carnival — dari poster utama sampai acara favorit tahun ini.</p>-->
       </div>
 
       <div class="gallery-grid">
