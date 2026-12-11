@@ -132,12 +132,12 @@ Satu halaman yang membuat pengunjung:
    dua CTA, dan poster utama dalam bingkai tiket (miring -2°, border emas putus-putus, badge “12”).
    Di bawahnya: strip statistik (12 Tahun / 6 Acara / 3 Hari / 10 Media Partner).
 3. **About** — paragraf dari CONTENT.md, kutipan serif italic, chip lokasi.
-4. **Rangkaian Acara** — 6 kartu bernomor 01–06. Kartu unggulan (Runwalk, Little Farmer) memakai
+4. **Rangkaian Acara** — 7 kartu bernomor 01–07. Kartu unggulan (Runwalk, Little Farmer) memakai
    gambar dan benefit list; kartu lain memakai layout bersih. HTM ditonjolkan, tombol per acara.
    - Status `HTM: Menyusul` tetap bisa didaftarkan lewat tombol *Daftar Minat*; harga dikonfirmasi admin.
    - Runwalk: badge “Kuota Terbatas”, benefit T-shirt + voucher.
    - Little Farmer: dua pilihan tiket (35K / 85K) tampil sebagai baris harga dan pilihan paket di form.
-5. **Gallery** — “12 Years of Memories”, 5 poster kampanye dalam mosaic (3 di atas, 2 di tengah) + caption.
+5. **Gallery** — “12 Years of Memories”, 6 poster kampanye dalam mosaic (3+3) + caption.
 6. **Media Partner** — 10 nama partner sebagai wordmark chip, marquee halus (berhenti saat hover).
 7. **FAQ** — accordion native `<details>` (tanpa JS), 6 pertanyaan seputar pendaftaran, HTM,
    benefit, lokasi, anak, dan pembatalan.
@@ -202,7 +202,7 @@ CTA kartu / hero / header
 - Jika webhook/token belum diisi, form tetap terbuka dan tombol submit menampilkan tautan
   WhatsApp yang sudah terisi data — tidak pernah gagal diam-diam.
 - Sheet yang dibuat otomatis: `Art Exhibition`, `Yoga Naykilla`, `Parfumery Workshop`,
-  `Mini Play Fest`, `Runwalk Carnival`, `Little Farmer Week 2`.
+  `Mini Play Fest`, `Runwalk Carnival`, `Little Farmer Week 2`, `Lomba Mewarnai`.
 
 ### 3.1 Konfigurasi
 
