@@ -37,7 +37,7 @@ melihatnya, jadi tidak ada CORS dan token tidak bisa dicuri dari source halaman.
 1. Pilih fungsi **`setup`** di toolbar, klik **Run**, setujui permission prompt.
 2. Semua sheet acara langsung dibuat dengan header, format teks, dan lebar kolom:
    `Art Exhibition`, `Yoga Naykilla`, `Parfumery Workshop`, `Mini Play Fest`,
-   `Runwalk Carnival`, `Little Farmer Week 2`, `Lomba Mewarnai`.
+   `Runwalk Carnival`, `Little Farmer Week 2`, `Lomba Mewarnai`, `Little Science`.
 
 ## 4. Deploy Web App
 

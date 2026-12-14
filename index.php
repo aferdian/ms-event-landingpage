@@ -31,11 +31,11 @@ $FAQS = [
     ],
     [
         'q' => 'Berapa harga tiket setiap acara?',
-        'a' => 'Yoga Naykilla Rp100.000, Parfumery Workshop Rp50.000, Runwalk Carnival Rp35.000, Little Farmer Week 2 mulai Rp35.000 (paket kaos Rp85.000), dan Lomba Mewarnai Rp45.000. Art Exhibition dan Mini Play Fest masih berstatus "Menyusul" — ikuti Instagram @malangstrudelcarnival untuk update terbaru.',
+        'a' => 'Yoga Naykilla Rp100.000, Parfumery Workshop Rp50.000, Runwalk Carnival Rp35.000, Little Farmer Week 2 mulai Rp35.000 (paket kaos Rp85.000), Lomba Mewarnai Rp45.000, dan Little Science Rp35.000. Art Exhibition dan Mini Play Fest masih berstatus "Menyusul" — ikuti Instagram @malangstrudelcarnival untuk update terbaru.',
     ],
     [
         'q' => 'Apa saja benefit yang saya dapatkan?',
-        'a' => 'Runwalk Carnival mendapat free T-shirt dan voucher senilai jutaan rupiah. Little Farmer Week 2 mendapat free voucher ratusan ribu rupiah, ditambah kaos Little Farmer untuk paket Rp85.000. Lomba Mewarnai mendapat 1 Saltbread, 1 Susu Jabmilk, dan free entrance Little Farmer Week 2. Benefit acara lain mengikuti keterangan masing-masing acara.',
+        'a' => 'Runwalk Carnival mendapat free T-shirt dan voucher senilai jutaan rupiah. Little Farmer Week 2 mendapat free voucher ratusan ribu rupiah, ditambah kaos Little Farmer untuk paket Rp85.000. Lomba Mewarnai mendapat 1 Saltbread, 1 Susu Jabmilk, dan free entrance Little Farmer Week 2. Little Science mencakup aktivitas Science Explore dan Science Lab. Benefit acara lain mengikuti keterangan masing-masing acara.',
     ],
     [
         'q' => 'Di mana lokasi acaranya?',
@@ -43,7 +43,7 @@ $FAQS = [
     ],
     [
         'q' => 'Apakah acara ini ramah untuk anak-anak?',
-        'a' => 'Ya. Parfumery Workshop, Mini Play Fest, Little Farmer Week 2, dan Lomba Mewarnai dirancang untuk anak-anak. Anak tetap harus didampingi orang tua atau wali selama acara berlangsung.',
+        'a' => 'Ya. Parfumery Workshop, Mini Play Fest, Little Farmer Week 2, Lomba Mewarnai, dan Little Science dirancang untuk anak-anak. Anak tetap harus didampingi orang tua atau wali selama acara berlangsung.',
     ],
     [
         'q' => 'Apakah tiket bisa dibatalkan atau dipindahkan?',
@@ -188,7 +188,7 @@ function icon(string $name): string
 }
 
 $pageTitle = 'Malang Strudel Carnival 12 | 12 Years of Sharing Happiness';
-$pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, Parfumery Workshop, Mini Play Fest, Runwalk Carnival, Little Farmer Week 2, dan Lomba Mewarnai. Daftar Sekarang!';
+$pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, Parfumery Workshop, Mini Play Fest, Runwalk Carnival, Little Farmer Week 2, Lomba Mewarnai, dan Little Science. Daftar Sekarang!';
 ?>
 <!DOCTYPE html>
 <html lang="id" class="no-js">
@@ -273,7 +273,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
           <p class="eyebrow">12th Anniversary · Sejak 2014</p>
           <h1 id="hero-title">12 Years of<br><em>Sharing Happiness</em></h1>
           <p class="hero-lead">
-            One Big Celebration, Many Experiences. Tujuh rangkaian acara untuk merayakan
+            One Big Celebration, Many Experiences. Delapan rangkaian acara untuk merayakan
             12 tahun kebahagiaan bersama Malang Strudel — dari pameran seni sampai bermain di farm.
           </p>
 
@@ -307,7 +307,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
 
       <div class="stats" role="list" aria-label="Carnival 12 dalam angka">
         <div class="stat" role="listitem"><strong>12</strong><span>Tahun Berbagi</span></div>
-        <div class="stat" role="listitem"><strong>7</strong><span>Rangkaian Acara</span></div>
+        <div class="stat" role="listitem"><strong>8</strong><span>Rangkaian Acara</span></div>
         <div class="stat" role="listitem"><strong>3</strong><span>Hari Perayaan</span></div>
         <div class="stat" role="listitem"><strong>10</strong><span>Media Partner</span></div>
       </div>
@@ -348,7 +348,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
     <div class="container">
       <div class="section-head section-head--center reveal">
         <p class="eyebrow eyebrow--center">Rangkaian Acara</p>
-        <h2 id="events-title">Tujuh acara,<br><em>satu karnival.</em></h2>
+        <h2 id="events-title">Delapan acara,<br><em>satu karnival.</em></h2>
         <p>Pilih pengalaman yang paling cocok untukmu — atau ikuti semuanya.</p>
       </div>
 
@@ -430,7 +430,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
               <p class="event-desc"><?= e($event['desc']) ?></p>
 
               <?php if ($event['benefits'] !== []): ?>
-                <ul class="event-benefits" aria-label="Benefit">
+                <ul class="event-benefits" aria-label="Benefit dan aktivitas">
                   <?php foreach ($event['benefits'] as $benefit): ?>
                     <li><?= e($benefit) ?></li>
                   <?php endforeach; ?>
@@ -522,6 +522,12 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
                alt="Poster Lomba Mewarnai Carnival 12 untuk anak PAUD/TK di Malang Strudel & Farm Mojorejo"
                width="1024" height="1280" loading="lazy" decoding="async">
           <figcaption><span>18 Desember</span>Lomba Mewarnai</figcaption>
+        </figure>
+        <figure class="gallery-item reveal">
+          <img src="assets/images/ms_campaign_little_science.jpg"
+               alt="Poster Little Science Carnival 12 untuk anak usia 6–10 tahun di Malang Strudel & Farm Mojorejo"
+               width="1024" height="1280" loading="lazy" decoding="async">
+          <figcaption><span>18 Desember</span>Little Science</figcaption>
         </figure>
       </div>
     </div>

@@ -37,7 +37,8 @@ const SHEETS = {
   'mini-play-fest':     'Mini Play Fest',
   'runwalk':            'Runwalk Carnival',
   'little-farmer':      'Little Farmer Week 2',
-  'lomba-mewarnai':     'Lomba Mewarnai'
+  'lomba-mewarnai':     'Lomba Mewarnai',
+  'little-science':     'Little Science'
 };
 
 const HEADERS = [

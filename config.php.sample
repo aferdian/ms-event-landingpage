@@ -227,4 +227,26 @@ $EVENTS = [
         'cta'      => 'Daftar Sekarang',
     ],
 
+    [
+        'key'      => 'little-science',
+        'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
+        'no'       => '08',
+        'kicker'   => 'Science Play',
+        'title'    => 'Little Science',
+        'date'     => 'Jumat, 18 Desember 2026 · 09.00–10.00 WIB',
+        'place'    => 'Malang Strudel & Farm Mojorejo',
+        'map'      => $MAPS[3],
+        'price'    => 'Rp35.000',
+        'desc'     => 'Aktivitas sains seru untuk anak usia 6–10 tahun: Science Explore dan Science Lab.',
+        'image'    => 'assets/images/ms_campaign_carnival12_little_science_banner.jpg',
+        'alt'      => 'Banner Little Science Carnival 12 untuk anak usia 6–10 tahun di Malang Strudel & Farm Mojorejo',
+        'badge'    => '6–10 Tahun',
+        'benefits' => ['Science Explore', 'Science Lab'],
+        'tiers'    => [],
+        'action'   => 'register',
+        'cta'      => 'Daftar Sekarang',
+    ],
+
 ];

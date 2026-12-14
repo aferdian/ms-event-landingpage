@@ -130,14 +130,16 @@ Satu halaman yang membuat pengunjung:
 2. **Hero** — eyebrow `12TH ANNIVERSARY · SEJAK 2014`, H1 “12 Years of *Sharing Happiness*”,
    subjudul “One Big Celebration, Many Experiences.”, tanggal `18–20 Desember 2026 · Malang Strudel`,
    dua CTA, dan poster utama dalam bingkai tiket (miring -2°, border emas putus-putus, badge “12”).
-   Di bawahnya: strip statistik (12 Tahun / 6 Acara / 3 Hari / 10 Media Partner).
+   Di bawahnya: strip statistik (12 Tahun / 8 Acara / 3 Hari / 10 Media Partner).
 3. **About** — paragraf dari CONTENT.md, kutipan serif italic, chip lokasi.
-4. **Rangkaian Acara** — 7 kartu bernomor 01–07. Kartu unggulan (Runwalk, Little Farmer) memakai
+4. **Rangkaian Acara** — 8 kartu bernomor 01–08 dalam flex 3 kolom (baris terakhir
+   di tengah), 2 kolom ≤1080px, 1 kolom ≤720px. Kartu unggulan (Runwalk, Little Farmer) memakai
    gambar dan benefit list; kartu lain memakai layout bersih. HTM ditonjolkan, tombol per acara.
    - Status `HTM: Menyusul` tetap bisa didaftarkan lewat tombol *Daftar Minat*; harga dikonfirmasi admin.
    - Runwalk: badge “Kuota Terbatas”, benefit T-shirt + voucher.
    - Little Farmer: dua pilihan tiket (35K / 85K) tampil sebagai baris harga dan pilihan paket di form.
-5. **Gallery** — “12 Years of Memories”, 6 poster kampanye dalam mosaic (3+3) + caption.
+5. **Gallery** — “12 Years of Memories”, 7 poster kampanye dalam flex 3 kolom
+   (baris terakhir di tengah) + caption.
 6. **Media Partner** — 10 nama partner sebagai wordmark chip, marquee halus (berhenti saat hover).
 7. **FAQ** — accordion native `<details>` (tanpa JS), 6 pertanyaan seputar pendaftaran, HTM,
    benefit, lokasi, anak, dan pembatalan.
@@ -206,7 +208,7 @@ CTA kartu / hero / header
 - Jika webhook/token belum diisi, form tetap terbuka dan tombol submit menampilkan tautan
   WhatsApp yang sudah terisi data — tidak pernah gagal diam-diam.
 - Sheet yang dibuat otomatis: `Art Exhibition`, `Yoga Naykilla`, `Parfumery Workshop`,
-  `Mini Play Fest`, `Runwalk Carnival`, `Little Farmer Week 2`, `Lomba Mewarnai`.
+  `Mini Play Fest`, `Runwalk Carnival`, `Little Farmer Week 2`, `Lomba Mewarnai`, `Little Science`.
 
 ### 3.1 Konfigurasi
 
@@ -245,7 +247,7 @@ Langkah deploy spreadsheet + Apps Script ada di `google-apps-script/README.md`.
 | `google-apps-script/README.md` | Panduan deploy, token, tes, keamanan |
 | `assets/style.css` | Design token, komponen, modal, responsive (1080 / 900 / 720 / 380 px) |
 | `assets/app.js` | Nav, scroll reveal, logika form + fallback WhatsApp |
-| `assets/images/*.jpg` | Poster kampanye (hero, 6 acara, galeri) |
+| `assets/images/*.jpg` | Poster kampanye (hero, banner acara, galeri) |
 | `assets/images/logo-malang-strudel.png` | Logo resmi — favicon & brand header/footer |
 
 Menjalankan lokal: `php -S localhost:8000` lalu buka `http://localhost:8000/`.
