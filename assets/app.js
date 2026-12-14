@@ -123,6 +123,9 @@
     var totalBox = document.getElementById('reg-total');
     var totalBreakdown = document.getElementById('reg-total-breakdown');
     var totalAmount = document.getElementById('reg-total-amount');
+    var referralSelect = document.getElementById('reg-referral');
+    var referralHint = document.getElementById('reg-referral-hint');
+    var referralLocked = false;
     var notesInput = document.getElementById('reg-notes');
     var consentInput = form.querySelector('input[name="consent"]');
     var honeyInput = document.getElementById('reg-website');
@@ -276,6 +279,33 @@
         });
     }
 
+    function applyReferralFromUrl() {
+      if (!referralSelect) return;
+
+      var ref = new URLSearchParams(window.location.search).get('ref');
+
+      if (!ref) return;
+
+      var code = ref.trim().toUpperCase();
+      var match = null;
+
+      Array.prototype.forEach.call(referralSelect.options, function (option) {
+        if (option.value !== '' && option.value.toUpperCase() === code) {
+          match = option;
+        }
+      });
+
+      if (!match) return;
+
+      referralSelect.value = match.value;
+      referralSelect.disabled = true;
+      referralLocked = true;
+
+      if (referralHint) {
+        referralHint.textContent = 'Referral dari link: ' + match.textContent.trim() + '.';
+      }
+    }
+
     function updateStatus(event) {
       var status = event ? (event.status || 'open') : 'open';
       var isFull = !!event && (
@@ -303,6 +333,7 @@
 
       Array.prototype.forEach.call(formControls, function (control) {
         if (control === eventSelect || control === submitBtn) return;
+        if (control === referralSelect && referralLocked) return;
         if (control.hasAttribute('data-copy')) return;
         control.disabled = !isOpen;
       });
@@ -658,6 +689,7 @@
         ticket: ticketField.hidden ? '' : ticketSelect.value,
         arrival_date: arrivalField.hidden ? '' : arrivalSelect.value,
         companions: companionField.hidden ? '' : companionsInput.value,
+        referral: referralSelect ? referralSelect.value : '',
         notes: notesInput.value.trim(),
         consent: consentInput.checked ? 1 : 0,
         website: honeyInput.value,
@@ -706,6 +738,11 @@
 
       if (payload.arrival_date && event && event.arrival_dates && event.arrival_dates[payload.arrival_date]) {
         lines.push('Tanggal kedatangan: ' + event.arrival_dates[payload.arrival_date]);
+      }
+
+      if (payload.referral) {
+        var referralOption = referralSelect ? referralSelect.options[referralSelect.selectedIndex] : null;
+        lines.push('Referral: ' + (referralOption ? referralOption.textContent.trim() : payload.referral));
       }
 
       if (payload.notes) lines.push('Keterangan: ' + payload.notes);
@@ -760,6 +797,10 @@
         form.reset();
         resetProofState(true);
         sent = false;
+
+        if (referralLocked) {
+          applyReferralFromUrl();
+        }
       }
 
       resetView();
@@ -1074,6 +1115,7 @@
       successBox.focus({ preventScroll: true });
     }
 
+    applyReferralFromUrl();
     refreshCounters();
   }
 })();

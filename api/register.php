@@ -86,6 +86,15 @@ function wa_fallback(array $config, ?array $event, array $form = [], ?string $co
     if (($form['notes'] ?? '') !== '') {
         $lines[] = 'Keterangan: ' . $form['notes'];
     }
+    if (($form['referral'] ?? '') !== '') {
+        $referralLabel = $form['referral'];
+
+        if (($form['referral_name'] ?? '') !== '') {
+            $referralLabel = $form['referral_name'] . ' (' . $form['referral'] . ')';
+        }
+
+        $lines[] = 'Referral: ' . $referralLabel;
+    }
     if (($form['payment_proof'] ?? '') !== '') {
         $lines[] = 'Bukti transfer: ' . $form['payment_proof'];
     }
@@ -421,6 +430,36 @@ if ($honeypot !== '') {
     respond(422, ['ok' => false, 'error' => 'invalid_submission', 'message' => 'Pendaftaran tidak dapat diproses.']);
 }
 
+$referralCode = '';
+$referralName = '';
+
+if (!empty($CONFIG['referral_enabled'])) {
+    $referrals = [];
+
+    foreach (($CONFIG['referrals'] ?? []) as $code => $name) {
+        $normalizedCode = strtoupper(trim((string) $code));
+
+        if ($normalizedCode !== '') {
+            $referrals[$normalizedCode] = (string) $name;
+        }
+    }
+
+    $requestedReferral = strtoupper(trim((string) ($data['referral'] ?? '')));
+
+    if ($requestedReferral !== '') {
+        if (!isset($referrals[$requestedReferral])) {
+            respond(422, [
+                'ok'      => false,
+                'error'   => 'invalid_referral',
+                'message' => 'Kode referral tidak valid.',
+            ]);
+        }
+
+        $referralCode = $requestedReferral;
+        $referralName = $referrals[$requestedReferral];
+    }
+}
+
 $proofFile = $_FILES['payment_proof'] ?? null;
 $hasProof = is_array($proofFile)
     && (int) ($proofFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
@@ -457,6 +496,8 @@ $form = [
     'qty'    => $qty,
     'ticket' => $ticket,
     'notes'  => $notes,
+    'referral' => $referralCode,
+    'referral_name' => $referralName,
 ];
 
 $webhook = trim((string) $CONFIG['sheets_webhook_url']);
@@ -535,6 +576,7 @@ $payload = [
     'qty'             => $qty,
     'ticket'          => $ticket,
     'notes'           => $notes,
+    'referral'        => $referralCode,
     'payment_proof'   => $proofUrl,
     'max_qty'         => $maxQty,
     'consent'         => true,

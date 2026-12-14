@@ -15,6 +15,13 @@ $CONFIG = [
 
     'whatsapp'          => '6281333977622',   // 0813 3397 7622
     'max_peserta'       => 10,                 // default; event config can override; 1 = input disembunyikan
+
+    /* Referral: code => display name. URL: /?ref=CODE */
+    'referral_enabled'  => true,
+    'referrals'         => [
+        'AFFILIATE1' => 'Nama Affiliate 1',
+    ],
+
     'form_endpoint'     => 'api/register.php',
     'external_url'      => '',
 

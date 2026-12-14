@@ -54,10 +54,11 @@ const HEADERS = [
   'Persetujuan Data',
   'Sumber',
   'User Agent',
-  'Bukti Transfer'
+  'Bukti Transfer',
+  'Referral'
 ];
 
-const COLUMN_WIDTHS = [150, 190, 140, 190, 190, 140, 210, 110, 260, 300, 130, 230, 220, 300];
+const COLUMN_WIDTHS = [150, 190, 140, 190, 190, 140, 210, 110, 260, 300, 130, 230, 220, 300, 180];
 
 /**
  * POST handler — called by api/register.php.
@@ -140,14 +141,16 @@ function doPost(e) {
       'Ya',
       sanitize_(data.source),
       sanitize_(data.user_agent),
-      paymentProof
+      paymentProof,
+      sanitize_(data.referral)
     ];
 
     sheet.appendRow(row);
     var lastRow = sheet.getLastRow();
+    var proofColumn = HEADERS.indexOf('Bukti Transfer') + 1;
 
     if (paymentProof) {
-      sheet.getRange(lastRow, HEADERS.length)
+      sheet.getRange(lastRow, proofColumn)
         .setRichTextValue(
           SpreadsheetApp.newRichTextValue()
             .setText(paymentProof)
@@ -260,11 +263,13 @@ function ensureSheet_(spreadsheet, name) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
   } else {
-    // Existing sheets created before the payment-proof column get it added.
-    var newestHeader = HEADERS[HEADERS.length - 1];
+    // Fill missing header cells without overwriting custom labels.
+    for (var headerIndex = 0; headerIndex < HEADERS.length; headerIndex++) {
+      var headerCell = sheet.getRange(1, headerIndex + 1);
 
-    if (sheet.getRange(1, HEADERS.length).getValue() !== newestHeader) {
-      sheet.getRange(1, HEADERS.length).setValue(newestHeader);
+      if (headerCell.getValue() === '') {
+        headerCell.setValue(HEADERS[headerIndex]);
+      }
     }
 
     // Older sheets used "Catatan"; align with the current "Keterangan" label.
@@ -282,7 +287,7 @@ function ensureSheet_(spreadsheet, name) {
   sheet.setRowHeight(1, 34);
 
   // Text formats prevent Sheets from eating leading zeros and timestamps.
-  ['A:A', 'B:B', 'C:C', 'D:D', 'E:E', 'F:F', 'G:G', 'I:I', 'J:J', 'K:K', 'L:L', 'M:M', 'N:N']
+  ['A:A', 'B:B', 'C:C', 'D:D', 'E:E', 'F:F', 'G:G', 'I:I', 'J:J', 'K:K', 'L:L', 'M:M', 'N:N', 'O:O']
     .forEach(function (range) {
       sheet.getRange(range).setNumberFormat('@');
     });
