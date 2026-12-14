@@ -436,11 +436,11 @@ $referralName = '';
 if (!empty($event['referral_enabled'])) {
     $referrals = [];
 
-    foreach (($event['referrals'] ?? []) as $code => $name) {
+    foreach (($event['referrals'] ?? []) as $code => $referralDisplayName) {
         $normalizedCode = strtoupper(trim((string) $code));
 
         if ($normalizedCode !== '') {
-            $referrals[$normalizedCode] = (string) $name;
+            $referrals[$normalizedCode] = (string) $referralDisplayName;
         }
     }
 
