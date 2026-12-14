@@ -124,7 +124,9 @@
     var totalBreakdown = document.getElementById('reg-total-breakdown');
     var totalAmount = document.getElementById('reg-total-amount');
     var referralSelect = document.getElementById('reg-referral');
+    var referralField = document.getElementById('reg-referral-field');
     var referralHint = document.getElementById('reg-referral-hint');
+    var urlReferral = (new URLSearchParams(window.location.search).get('ref') || '').trim().toUpperCase();
     var referralLocked = false;
     var notesInput = document.getElementById('reg-notes');
     var consentInput = form.querySelector('input[name="consent"]');
@@ -279,30 +281,48 @@
         });
     }
 
-    function applyReferralFromUrl() {
-      if (!referralSelect) return;
+    function updateReferrals(event) {
+      referralSelect.innerHTML = '';
+      referralLocked = false;
 
-      var ref = new URLSearchParams(window.location.search).get('ref');
+      var referrals = event && event.referral_enabled && event.referrals ? event.referrals : {};
+      var codes = Object.keys(referrals);
 
-      if (!ref) return;
+      if (!codes.length) {
+        referralField.hidden = true;
+        referralSelect.disabled = true;
+        referralSelect.required = false;
 
-      var code = ref.trim().toUpperCase();
-      var match = null;
-
-      Array.prototype.forEach.call(referralSelect.options, function (option) {
-        if (option.value !== '' && option.value.toUpperCase() === code) {
-          match = option;
+        if (referralHint) {
+          referralHint.textContent = 'Opsional. Pilih partner/komunitas yang mengajakmu.';
         }
+
+        return;
+      }
+
+      referralField.hidden = false;
+      referralSelect.disabled = false;
+      referralSelect.required = false;
+      referralSelect.add(new Option('Tanpa referral', ''));
+
+      codes.forEach(function (code) {
+        referralSelect.add(new Option(referrals[code] + ' (' + code + ')', code));
       });
 
-      if (!match) return;
+      if (urlReferral && referrals[urlReferral]) {
+        referralSelect.value = urlReferral;
+        referralSelect.disabled = true;
+        referralLocked = true;
 
-      referralSelect.value = match.value;
-      referralSelect.disabled = true;
-      referralLocked = true;
+        if (referralHint) {
+          referralHint.textContent = 'Referral dari link: ' + referrals[urlReferral] + ' (' + urlReferral + ').';
+        }
+      } else {
+        referralSelect.value = '';
 
-      if (referralHint) {
-        referralHint.textContent = 'Referral dari link: ' + match.textContent.trim() + '.';
+        if (referralHint) {
+          referralHint.textContent = 'Opsional. Pilih partner/komunitas yang mengajakmu.';
+        }
       }
     }
 
@@ -333,7 +353,7 @@
 
       Array.prototype.forEach.call(formControls, function (control) {
         if (control === eventSelect || control === submitBtn) return;
-        if (control === referralSelect && referralLocked) return;
+        if (control === referralSelect && (referralLocked || referralField.hidden)) return;
         if (control.hasAttribute('data-copy')) return;
         control.disabled = !isOpen;
       });
@@ -640,6 +660,7 @@
         ticketSelect.required = false;
         updateQty(null);
         updateCompanions(null);
+        updateReferrals(null);
         updateTnc(null);
         updateArrival(null);
         updateQuota(null);
@@ -671,6 +692,7 @@
       altWaLink.href = buildWaLink({ event: event.key });
       updateQty(event);
       updateCompanions(event);
+      updateReferrals(event);
       updateTnc(event);
       updateArrival(event);
       updateQuota(event);
@@ -689,7 +711,7 @@
         ticket: ticketField.hidden ? '' : ticketSelect.value,
         arrival_date: arrivalField.hidden ? '' : arrivalSelect.value,
         companions: companionField.hidden ? '' : companionsInput.value,
-        referral: referralSelect ? referralSelect.value : '',
+        referral: referralField.hidden ? '' : referralSelect.value,
         notes: notesInput.value.trim(),
         consent: consentInput.checked ? 1 : 0,
         website: honeyInput.value,
@@ -797,10 +819,6 @@
         form.reset();
         resetProofState(true);
         sent = false;
-
-        if (referralLocked) {
-          applyReferralFromUrl();
-        }
       }
 
       resetView();
@@ -1115,7 +1133,6 @@
       successBox.focus({ preventScroll: true });
     }
 
-    applyReferralFromUrl();
     refreshCounters();
   }
 })();

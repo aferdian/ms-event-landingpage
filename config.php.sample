@@ -16,12 +16,6 @@ $CONFIG = [
     'whatsapp'          => '6281333977622',   // 0813 3397 7622
     'max_peserta'       => 10,                 // default; event config can override; 1 = input disembunyikan
 
-    /* Referral: code => display name. URL: /?ref=CODE */
-    'referral_enabled'  => true,
-    'referrals'         => [
-        'AFFILIATE1' => 'Nama Affiliate 1',
-    ],
-
     'form_endpoint'     => 'api/register.php',
     'external_url'      => '',
 
@@ -59,12 +53,17 @@ $MAPS = [
    max_registrations: kapasitas peserta (opsional)
    initial_registered: nilai awal counter JSON (opsional)
    companion_fee/free_companions/max_companions: aturan pendamping Little Farmer (free per peserta)
+   Referral per event (opsional):
+     'referral_enabled' => true,
+     'referrals' => ['AFFILIATE1' => 'Nama Affiliate 1']
    -------------------------------------------------------------------------- */
 
 $EVENTS = [
     [
         'key'      => 'art-exhibition',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'no'       => '01',
         'kicker'   => 'Pameran Seni',
         'title'    => 'Art Exhibition',
@@ -84,6 +83,8 @@ $EVENTS = [
     [
         'key'      => 'yoga-naykilla',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'no'       => '02',
         'kicker'   => 'Wellness Session',
         'title'    => 'Yoga Naykilla',
@@ -103,6 +104,8 @@ $EVENTS = [
     [
         'key'      => 'parfumery-workshop',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'no'       => '03',
         'kicker'   => 'Workshop Anak',
         'title'    => 'Parfumery Workshop',
@@ -122,6 +125,8 @@ $EVENTS = [
     [
         'key'      => 'mini-play-fest',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'no'       => '04',
         'kicker'   => 'Play & Fun',
         'title'    => 'Mini Play Fest',
@@ -141,6 +146,8 @@ $EVENTS = [
     [
         'key'      => 'runwalk',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'max_registrations' => 200,
         'initial_registered' => 104,
         'no'       => '05',
@@ -162,6 +169,8 @@ $EVENTS = [
     [
         'key'      => 'little-farmer',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'companion_fee' => 15000,
         'free_companions' => 1,
         'max_companions' => 10,
@@ -199,6 +208,8 @@ $EVENTS = [
     [
         'key'      => 'lomba-mewarnai',
         'status'   => 'open',
+        'referral_enabled' => false,
+        'referrals'        => [],
         'no'       => '07',
         'kicker'   => 'Lomba Anak',
         'title'    => 'Lomba Mewarnai',

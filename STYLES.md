@@ -186,9 +186,10 @@ CTA kartu / hero / header
   Jika nilainya 1, field disembunyikan dan qty otomatis 1.
 - Status acara per event: `'status' => 'open' | 'soon' | 'closed'`. Selain `open`,
   tombol kartu dinonaktifkan, form dinonaktifkan, dan API menolak pendaftaran.
-- Referral: `referral_enabled` + daftar `referrals` (code => nama). URL `?ref=CODE`
-  yang valid mengunci pilihan referral; kosong/invalid membuat user memilih manual
-  (default tanpa referral). Kode tersimpan di kolom **Referral (O)**.
+- Referral per event: `referral_enabled` + `referrals` (code => nama) di dalam event.
+  URL `?ref=CODE` hanya valid untuk event yang memiliki kode itu; form memperbarui pilihan
+  saat event berubah. Kosong/invalid membuat user memilih manual (default tanpa referral).
+  Kode tersimpan di kolom **Referral (O)**.
 - Counter pendaftaran disimpan di `data/registrations.json` dan bertambah sesuai `qty`.
   Hanya event dengan `max_registrations` yang dibatasi dan menampilkan kuota.
   Runwalk: kuota 200, seed 104 (`initial_registered`).
@@ -216,8 +217,6 @@ $CONFIG = [
     'registration_mode' => 'form',          // 'form' | 'whatsapp' | 'external'
     'whatsapp'          => '6281333977622',
     'max_peserta'       => 10,              // default; event dapat override; 1 = input disembunyikan
-    'referral_enabled'  => true,             // tampilkan field referral
-    'referrals'         => ['AFFILIATE1' => 'Nama Affiliate 1'], // code => nama
     'form_endpoint'     => 'api/register.php',
     'external_url'      => '',
     'sheets_webhook_url' => 'https://script.google.com/macros/s/.../exec',

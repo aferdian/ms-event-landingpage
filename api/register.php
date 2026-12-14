@@ -433,10 +433,10 @@ if ($honeypot !== '') {
 $referralCode = '';
 $referralName = '';
 
-if (!empty($CONFIG['referral_enabled'])) {
+if (!empty($event['referral_enabled'])) {
     $referrals = [];
 
-    foreach (($CONFIG['referrals'] ?? []) as $code => $name) {
+    foreach (($event['referrals'] ?? []) as $code => $name) {
         $normalizedCode = strtoupper(trim((string) $code));
 
         if ($normalizedCode !== '') {

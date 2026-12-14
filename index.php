@@ -8,18 +8,6 @@ $defaultMax = max(1, (int) ($CONFIG['max_peserta'] ?? 10));
 $cssVersion = @filemtime(__DIR__ . '/assets/style.css') ?: time();
 $jsVersion = @filemtime(__DIR__ . '/assets/app.js') ?: time();
 
-$REFERRALS = [];
-
-if (!empty($CONFIG['referral_enabled'])) {
-    foreach (($CONFIG['referrals'] ?? []) as $code => $name) {
-        $normalizedCode = strtoupper(trim((string) $code));
-
-        if ($normalizedCode !== '') {
-            $REFERRALS[$normalizedCode] = (string) $name;
-        }
-    }
-}
-
 $MEDIA_PARTNERS = [
     'Amazing Malang',
     'MAS FM',
@@ -763,20 +751,13 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
                     placeholder="Nama komunitas, kebutuhan khusus, atau pertanyaan"></textarea>
         </div>
 
-        <?php if ($REFERRALS !== []): ?>
-          <div class="reg-field reg-field--full" id="reg-referral-field">
-            <label for="reg-referral">Referral <span class="opt">(opsional)</span></label>
-            <div class="reg-select-wrap">
-              <select id="reg-referral" name="referral">
-                <option value="">Tanpa referral</option>
-                <?php foreach ($REFERRALS as $referralCode => $referralName): ?>
-                  <option value="<?= e($referralCode) ?>"><?= e($referralName) ?> (<?= e($referralCode) ?>)</option>
-                <?php endforeach; ?>
-              </select>
-            </div>
-            <p class="reg-hint" id="reg-referral-hint">Opsional. Pilih partner/komunitas yang mengajakmu.</p>
+        <div class="reg-field reg-field--full" id="reg-referral-field" hidden>
+          <label for="reg-referral">Referral <span class="opt">(opsional)</span></label>
+          <div class="reg-select-wrap">
+            <select id="reg-referral" name="referral"></select>
           </div>
-        <?php endif; ?>
+          <p class="reg-hint" id="reg-referral-hint">Opsional. Pilih partner/komunitas yang mengajakmu.</p>
+        </div>
       </div>
 
       <div class="reg-total" id="reg-total" hidden>
@@ -864,10 +845,21 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
 <?= json_encode(array_map(
     static function (array $event) use ($defaultMax): array {
         $state = event_state($event);
+        $referrals = [];
+
+        foreach (($event['referrals'] ?? []) as $code => $name) {
+            $normalizedCode = strtoupper(trim((string) $code));
+
+            if ($normalizedCode !== '') {
+                $referrals[$normalizedCode] = (string) $name;
+            }
+        }
 
         return [
             'key'   => $event['key'],
             'status' => $state['status'],
+            'referral_enabled' => !empty($event['referral_enabled']),
+            'referrals' => (object) $referrals,
             'title' => $event['title'],
             'date'  => $event['date'],
             'place' => $event['place'],

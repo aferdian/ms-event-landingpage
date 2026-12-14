@@ -68,8 +68,6 @@ Edit `config.php`:
 'payment_account'    => '005101005663565',
 'payment_holder'     => 'TEDDY KURNIAWAN',
 'max_peserta'        => 10, // default; event dapat override; 1 = input disembunyikan
-'referral_enabled'   => true, // tampilkan field referral
-'referrals'          => ['AFFILIATE1' => 'Nama Affiliate 1'], // code => nama
 'public_base_url'    => '', // opsional, mis. https://malangstrudel.com
 ```
 
@@ -82,10 +80,15 @@ di `config.php`. Form, FAQ, dan pesan fallback WhatsApp otomatis ikut berubah.
 **Jumlah peserta:** default 10. Tambahkan `'max_peserta' => n` pada event di `config.php`
 untuk override. Nilai `1` menyembunyikan input Jumlah Peserta dan otomatis mengirim qty `1`.
 
-**Referral:** aktifkan dengan `'referral_enabled' => true` dan isi `'referrals'`
-(code => nama). URL `/?ref=CODE` yang valid otomatis memilih dan mengunci field referral;
-URL kosong/invalid membuat user memilih manual (default “Tanpa referral”). Kode disimpan
-di kolom **Referral (O)**. Perlu deploy ulang `Code.gs` untuk kolom baru.
+**Referral:** atur **per event** di dalam `$EVENTS`:
+```php
+'referral_enabled' => true,
+'referrals'        => ['AFFILIATE1' => 'Nama Affiliate 1'],
+```
+URL `/?ref=CODE` hanya valid untuk event yang memiliki kode tersebut. Form memperbarui
+pilihan referral saat event berubah; kosong/invalid membuat user memilih manual
+(default “Tanpa referral”). Kode disimpan di kolom **Referral (O)**. Perlu deploy ulang
+`Code.gs` untuk kolom baru.
 
 Setelah dua nilai terisi, halaman otomatis menampilkan form aktif dan
 `api/register.php` akan menyimpan ke spreadsheet. Tidak perlu mengubah HTML/JS.
