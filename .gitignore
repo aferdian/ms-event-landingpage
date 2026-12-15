@@ -23,3 +23,9 @@ Thumbs.db
 # Dependencies (not used yet, but keeps the repo clean)
 /node_modules/
 /vendor/
+
+# Hosting
+/.htaccess
+/_old/
+/api/error_log
+/error_log
