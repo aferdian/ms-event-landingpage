@@ -332,8 +332,9 @@
         event.full === true ||
         (event.max_registrations !== null && event.max_registrations !== undefined && Number(event.remaining) <= 0)
       );
-      var isOpen = status === 'open' && !isFull;
-      var stateClass = status === 'open' && isFull ? 'full' : status;
+      var isSoldOut = !!event && event.sold_out === true;
+      var isOpen = status === 'open' && !isFull && !isSoldOut;
+      var stateClass = status === 'open' && (isFull || isSoldOut) ? 'full' : status;
 
       statusNotice.hidden = isOpen;
 
@@ -343,6 +344,8 @@
         statusNotice.textContent = 'Pendaftaran untuk acara ini sudah ditutup.';
       } else if (isFull) {
         statusNotice.textContent = 'Kuota pendaftaran untuk acara ini sudah penuh.';
+      } else if (isSoldOut) {
+        statusNotice.textContent = 'Tiket untuk acara ini sudah habis.';
       } else {
         statusNotice.textContent = '';
       }
@@ -368,6 +371,8 @@
         submitLabel.textContent = 'Belum Dibuka';
       } else if (status === 'closed') {
         submitLabel.textContent = 'Pendaftaran Ditutup';
+      } else if (isSoldOut && !isFull) {
+        submitLabel.textContent = 'Tiket Habis';
       } else {
         submitLabel.textContent = 'Kuota Penuh';
       }
@@ -679,11 +684,24 @@
       ticketSelect.innerHTML = '';
 
       if (event.tiers.length) {
+        var firstAvailable = null;
+
         event.tiers.forEach(function (tier) {
-          ticketSelect.add(new Option(tier.price + ' — ' + tier.note, tier.price));
+          var available = tier.available !== false;
+          var option = new Option(
+            tier.price + ' — ' + tier.note + (available ? '' : ' (Habis)'),
+            tier.price
+          );
+          option.disabled = !available;
+          ticketSelect.add(option);
+
+          if (available && firstAvailable === null) {
+            firstAvailable = option;
+          }
         });
         ticketField.hidden = false;
         ticketSelect.required = true;
+        ticketSelect.value = firstAvailable ? firstAvailable.value : '';
       } else {
         ticketField.hidden = true;
         ticketSelect.required = false;

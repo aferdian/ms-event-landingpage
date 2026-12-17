@@ -746,6 +746,21 @@ h2 em, h1 em {
   color: var(--muted);
 }
 .tiers strong { color: var(--green-700); font-size: 12px; white-space: nowrap; }
+.tiers li.is-sold-out { border-style: solid; background: var(--cream-2); }
+.tiers li.is-sold-out strong { color: var(--muted); text-decoration: line-through; }
+.tier-soldout {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #fdeeec;
+  color: #8a2418;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
 
 .event-foot {
   display: flex;

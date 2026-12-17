@@ -182,6 +182,10 @@ CTA kartu / hero / header
   **fallback tanpa JavaScript**. Klik dengan Ctrl/Cmd tetap membuka WhatsApp.
 - Field form: event, nama, WhatsApp, email (opsional), jumlah peserta, pilihan paket
   (hanya Little Farmer), keterangan, bukti transfer (opsional), persetujuan data, honeypot anti-bot.
+- Tier habis: tulis elemen ketiga `false` pada tier (`['Rp85.000', 'Kaos', false]`).
+  Tier tetap tampil dengan label **Habis** dan `<option disabled>` di form; API menolak
+  tier tersebut (dan menolak pendaftaran bila semua tier habis). Harga "HTM mulai"
+  memakai tier tersedia termurah.
 - T&C per event opsional (`tnc` di `config.php`) tampil di modal. Little Farmer punya
   `arrival_dates` (18/19/20 Desember) yang wajib dipilih dan digabung ke Keterangan.
 - Jumlah peserta default 10. Tambahkan `'max_peserta' => n` pada event untuk override.
@@ -241,6 +245,7 @@ Langkah deploy spreadsheet + Apps Script ada di `google-apps-script/README.md`.
 | `api/register.php` | Validasi server-side, simpan bukti transfer, Registration ID, counter kuota, proxy ke Apps Script |
 | `api/counters.php` | Endpoint read-only angka kuota, `no-store`, untuk refresh saat HTML di-cache |
 | `lib/counters.php` | Counter JSON, reservasi/rollback kuota dengan file lock |
+| `lib/tiers.php` | Helper status tier habis dan harga mulai dari tier tersedia |
 | `data/registrations.json` | Counter runtime (ignored Git) + `.htaccess` pengaman |
 | `uploads/` | Bukti transfer (foto terkompres) + `.htaccess` pengaman |
 | `google-apps-script/Code.gs` | Penerima JSON → tulis baris ke sheet acara |

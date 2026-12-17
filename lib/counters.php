@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/tiers.php';
+
 /**
  * Simple JSON-backed registration counters.
  *
@@ -93,7 +95,7 @@ function event_registered_count(array $event): int
 /**
  * Derived state for rendering and the client.
  *
- * @return array{status:string, capacity:?int, registered:int, remaining:?int, full:bool, open:bool}
+ * @return array{status:string, capacity:?int, registered:int, remaining:?int, full:bool, sold_out:bool, open:bool}
  */
 function event_state(array $event): array
 {
@@ -110,6 +112,7 @@ function event_state(array $event): array
     $registered = event_registered_count($event);
     $remaining = $capacity !== null ? max(0, $capacity - $registered) : null;
     $full = $capacity !== null && $remaining <= 0;
+    $soldOut = event_tiers_sold_out($event);
 
     $state = [
         'status'     => $status,
@@ -117,7 +120,8 @@ function event_state(array $event): array
         'registered' => $registered,
         'remaining'  => $remaining,
         'full'       => $full,
-        'open'       => $status === 'open' && !$full,
+        'sold_out'   => $soldOut,
+        'open'       => $status === 'open' && !$full && !$soldOut,
     ];
 
     if ($key !== '') {

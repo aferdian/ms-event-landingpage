@@ -313,6 +313,14 @@ if ($eventStatus !== 'open') {
     ]);
 }
 
+if (event_tiers_sold_out($event)) {
+    respond(403, [
+        'ok'      => false,
+        'error'   => 'tickets_sold_out',
+        'message' => 'Tiket untuk acara ini sudah habis.',
+    ]);
+}
+
 $name = trim(strip_tags((string) ($data['name'] ?? '')));
 $name = preg_replace('/\s+/u', ' ', $name) ?? '';
 $name = mb_substr($name, 0, 100);
@@ -359,18 +367,29 @@ $ticketPriceValue = '';
 
 if ($event['tiers'] !== []) {
     $requested = trim((string) ($data['ticket'] ?? ''));
+    $matchedTier = null;
 
     foreach ($event['tiers'] as $tier) {
         if ($tier[0] === $requested) {
-            $ticketPriceValue = $tier[0];
-            $ticket = $tier[0] . ' — ' . $tier[1];
+            $matchedTier = $tier;
             break;
         }
     }
 
-    if ($ticket === '') {
+    if ($matchedTier === null) {
         respond(422, ['ok' => false, 'error' => 'invalid_ticket', 'message' => 'Pilihan paket tidak valid.']);
     }
+
+    if (!tier_available($matchedTier)) {
+        respond(422, [
+            'ok'      => false,
+            'error'   => 'ticket_sold_out',
+            'message' => 'Pilihan paket ini sedang habis.',
+        ]);
+    }
+
+    $ticketPriceValue = $matchedTier[0];
+    $ticket = $matchedTier[0] . ' — ' . $matchedTier[1];
 }
 
 $notes = trim(strip_tags((string) ($data['notes'] ?? '')));

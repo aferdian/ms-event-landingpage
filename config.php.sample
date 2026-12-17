@@ -53,6 +53,8 @@ $MAPS = [
    max_registrations: kapasitas peserta (opsional)
    initial_registered: nilai awal counter JSON (opsional)
    companion_fee/free_companions/max_companions: aturan pendamping Little Farmer (free per peserta)
+   tiers (opsional): [harga, keterangan, tersedia]. Isi false di elemen ketiga
+     untuk menandai paket habis — tetap tampil di kartu/form tapi tidak bisa dipilih.
    Referral per event (opsional):
      'referral_enabled' => true,
      'referrals' => ['AFFILIATE1' => 'Nama Affiliate 1']

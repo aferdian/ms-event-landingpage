@@ -108,8 +108,10 @@ function register_url(array $event = []): string
         $lines[] = '• Tanggal: ' . $event['date'];
         $lines[] = '• Lokasi: ' . $event['place'];
 
-        if (($event['price'] ?? '') !== 'Menyusul') {
-            $price = ($event['tiers'] ?? []) !== [] ? 'mulai ' . $event['price'] : $event['price'];
+        $eventPrice = event_start_price($event);
+
+        if ($eventPrice !== 'Menyusul') {
+            $price = ($event['tiers'] ?? []) !== [] ? 'mulai ' . $eventPrice : $eventPrice;
             $lines[] = '• HTM: ' . $price;
         }
 
@@ -365,6 +367,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
           $eventPercent = ($eventCapacity !== null && $eventCapacity > 0)
               ? min(100, (int) round($eventRegistered / $eventCapacity * 100))
               : 0;
+          $eventPrice = event_start_price($event);
 
           if ($eventStatus === 'soon') {
               $eventStatusClass = 'soon';
@@ -378,6 +381,10 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
               $eventStatusClass = 'full';
               $eventStatusText = 'Kuota pendaftaran penuh';
               $eventStatusCta = 'Kuota Penuh';
+          } elseif ($state['sold_out']) {
+              $eventStatusClass = 'full';
+              $eventStatusText = 'Tiket habis';
+              $eventStatusCta = 'Tiket Habis';
           } else {
               $eventStatusClass = 'open';
               $eventStatusText = '';
@@ -439,8 +446,12 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
 
               <?php if ($event['tiers'] !== []): ?>
                 <ul class="tiers" aria-label="Pilihan HTM">
-                  <?php foreach ($event['tiers'] as [$tierPrice, $tierNote]): ?>
-                    <li><strong><?= e($tierPrice) ?></strong><span><?= e($tierNote) ?></span></li>
+                  <?php foreach ($event['tiers'] as $tier): ?>
+                    <?php $tierAvailable = tier_available($tier); ?>
+                    <li<?= $tierAvailable ? '' : ' class="is-sold-out"' ?>>
+                      <strong><?= e($tier[0]) ?></strong>
+                      <span><?= e($tier[1]) ?><?php if (!$tierAvailable): ?> <em class="tier-soldout">Habis</em><?php endif; ?></span>
+                    </li>
                   <?php endforeach; ?>
                 </ul>
               <?php endif; ?>
@@ -448,8 +459,8 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
               <div class="event-foot">
                 <div class="event-price">
                   <span><?= $event['tiers'] !== [] ? 'HTM mulai' : 'HTM' ?></span>
-                  <strong class="<?= $event['price'] === 'Menyusul' ? 'is-pending' : '' ?>">
-                    <?= e($event['price']) ?>
+                  <strong class="<?= $eventPrice === 'Menyusul' ? 'is-pending' : '' ?>">
+                    <?= e($eventPrice) ?>
                   </strong>
                 </div>
                 <?php if ($eventIsOpen): ?>
@@ -680,6 +691,8 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
                   $optionSuffix = ' · Ditutup';
               } elseif ($optionState['full']) {
                   $optionSuffix = ' · Kuota penuh';
+              } elseif ($optionState['sold_out']) {
+                  $optionSuffix = ' · Tiket habis';
               } else {
                   $optionSuffix = '';
               }
@@ -869,9 +882,13 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
             'title' => $event['title'],
             'date'  => $event['date'],
             'place' => $event['place'],
-            'price' => $event['price'],
+            'price' => event_start_price($event),
             'tiers' => array_map(
-                static fn (array $tier): array => ['price' => $tier[0], 'note' => $tier[1]],
+                static fn (array $tier): array => [
+                    'price'     => $tier[0],
+                    'note'      => $tier[1],
+                    'available' => tier_available($tier),
+                ],
                 $event['tiers']
             ),
             'tnc' => array_values($event['tnc'] ?? []),
@@ -884,6 +901,7 @@ $pageDesc  = 'Perayaan 12 tahun Malang Strudel. Art Exhibition, Yoga Naykilla, P
             'max_registrations' => $state['capacity'],
             'remaining' => $state['remaining'],
             'full' => $state['full'],
+            'sold_out' => $state['sold_out'],
         ];
     },
     $EVENTS
