@@ -189,8 +189,8 @@ $EVENTS = [
         'badge'    => '3 Hari',
         'benefits' => [],
         'tiers'    => [
-            ['Rp35.000', 'Free voucher ratusan ribu'],
-            ['Rp85.000', 'Free voucher + kaos Little Farmer'],
+            ['Rp35.000', 'Free voucher ratusan ribu', true],
+            ['Rp85.000', 'Free voucher + kaos Little Farmer', true],
         ],
         'tnc'      => [
             '1 anak free 1 pendamping',
